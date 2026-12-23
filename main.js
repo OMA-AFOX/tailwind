@@ -24,7 +24,7 @@ let mode = 'title', w = 1, h = 1, dpr = 1, ts = 40, time = 0, first = true;
 const go = { left: false, right: false, jump: false, press: false };
 
 // ---- the map ----
-let at = Math.min(7, save.at), goal = at, facing = 1; const open = () => Math.min(7, save.done), far = () => (save.done > 7 ? 8 : open()), shiny = () => total() === 24, gold = () => shiny() && !save.plain; // spot 8 is the jetty to the next world
+let at = Math.min(7, save.at), goal = at, facing = 1; const open = () => Math.min(7, save.done), far = () => (save.done > 7 ? 8 : open()), shiny = () => total() === 24, gold = () => shiny() && (save.seen & 2) > 0 && !save.plain; // spot 8 is the jetty to the next world
 function walk(to) { if (to < 0 || to > far() || mode !== 'map') return; goal = to; card(); sound.fx.tick(); }
 const tell = (secs) => (secs < 60 ? `${secs.toFixed(1)}s` : `${Math.floor(secs / 60)}:${(Math.floor(secs * 10) / 10 % 60).toFixed(1).padStart(4, '0')}`);
 function card() {
