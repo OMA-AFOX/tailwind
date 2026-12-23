@@ -18,7 +18,7 @@ HTML, CSS and JavaScript. There is nothing to install or build.
 - `sprites.js`: the fox, creatures and objects.
 - `map.js`: the island.
 - `sound.js`: sound effects, and playing the music.
-- `soundtrack/`: the album page. `make.py` writes and performs all ten tracks, and `loops/` holds the versions the game plays.
+- `soundtrack/`: the album page. `score.py` holds all ten tunes, each in its own style, `make.py` performs them, and `loops/` holds the versions the game plays.
 - `video/`: the 30-second launch video and its page.
 - `main.js`: ties it together: screens, buttons, camera and saving.
 - `solve.mjs`: plays the levels by itself, to prove they can be finished. Run it with `node solve.mjs`, or `node solve.mjs 3` for one level.

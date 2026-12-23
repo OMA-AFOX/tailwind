@@ -34,7 +34,11 @@ function paint(s) {
   things.sort((p, q) => p[0] - q[0]); for (const [y, x, draw, k, q] of things) { g.save(); g.translate(x, y); g.scale(k, k); draw(k, q); g.restore(); }
   return c;
 }
-const puff = (g, x, y, r, c, low) => { for (const [col, o] of [[low, 7], [c, 0]]) { g.fillStyle = col; blob(g, x - r * 0.9, y + o + r * 0.15, r * 0.62, 0.75); blob(g, x, y + o - r * 0.15, r * 0.9, 0.75); blob(g, x + r * 0.95, y + o + r * 0.1, r * 0.66, 0.75); blob(g, x + r * 0.3, y + o + r * 0.25, r * 0.8, 0.6); } };
+const drawPuff = (g, x, y, r, c, low) => { for (const [col, o] of [[low, 7], [c, 0]]) { g.fillStyle = col; blob(g, x - r * 0.9, y + o + r * 0.15, r * 0.62, 0.75); blob(g, x, y + o - r * 0.15, r * 0.9, 0.75); blob(g, x + r * 0.95, y + o + r * 0.1, r * 0.66, 0.75); blob(g, x + r * 0.3, y + o + r * 0.25, r * 0.8, 0.6); } };
+
+const clouds = new Map();
+/** Clouds are drawn once each, then copied */
+const puff = (g, x, y, r, c, low) => { const key = `${r}${c}${low}`; let p = clouds.get(key); if (!p) { p = canvas(r * 7, r * 4.4); const q = p.getContext('2d'); q.scale(2, 2); drawPuff(q, r * 1.75, r * 1.1, r, c, low); clouds.set(key, p); } g.drawImage(p, x - r * 1.75, y - r * 1.1, r * 3.5, r * 2.2); };
 
 export function makeMap() {
   let art = null, res = 0; const view = { s: 1, x: 0, y: 0 }, shown = STOPS.map(() => 0);
@@ -43,7 +47,7 @@ export function makeMap() {
     /** o: { w, h, dpr, at, face, run, time, dt, open, done, themes, title } */
     draw(g, o) {
       const { w, h, time: t } = o, cover = Math.max(w / W, h / H), s = o.title ? cover * 1.12 : cover * (w < h ? 1.05 : 1.06), [fx, fy] = along(o.at); const vw = w / s, vh = h / s, wantX = Math.max(0, Math.min(W - vw, (o.title ? 520 + Math.sin(t * 0.07) * 90 : fx) - vw / 2)), wantY = Math.max(0, Math.min(H - vh, (o.title ? 400 : fy) - vh * 0.5)); const e = view.ready ? 1 - Math.exp(-o.dt * 3.5) : 1; view.ready = true; view.x += (wantX - view.x) * e; view.y += (wantY - view.y) * e; view.s += (s - view.s) * e;
-      const need = Math.min(2.2, cover * 1.12 * o.dpr); if (!art || Math.abs(res - need) > 0.02) { art = paint(need); res = need; }
+      const need = Math.min(1.7, cover * 1.12 * o.dpr); if (!art || Math.abs(res - need) > 0.02) { art = paint(need); res = need; }
       g.save(); g.scale(view.s, view.s); g.translate(-view.x, -view.y); g.drawImage(art, 0, 0, W, H);
       g.strokeStyle = '#ffffff70'; g.lineWidth = 3; g.lineCap = 'round'; for (let i = 0; i < 34; i++) { const x = (i * 377) % W, y = (i * 211 + 40) % H, k = (Math.sin(t * 1.1 + i * 2) + 1) / 2, d = ((x - 800) / 760) ** 2 + ((y - 460) / 395) ** 2; if (d < 1.02) continue; g.globalAlpha = k * 0.8; g.beginPath(); g.moveTo(x - 13, y); g.quadraticCurveTo(x - 6, y - 7, x, y); g.quadraticCurveTo(x + 6, y - 7, x + 13, y); g.stroke(); } g.globalAlpha = 1;
       for (const [x, y] of [[255, 300], [470, 215], [330, 205], [505, 370]]) { g.save(); g.translate(x, y - 53); g.rotate(o.done > 2 ? t * 0.9 + x : x); g.strokeStyle = '#7a5238'; g.lineWidth = 2.5; g.fillStyle = '#fffaf0e0'; for (let k = 0; k < 4; k++) { g.rotate(Math.PI / 2); g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -33); g.stroke(); g.fillRect(1, -33, 9, 25); } g.restore(); }
