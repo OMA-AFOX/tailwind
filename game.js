@@ -101,7 +101,7 @@ function foes(s) {
 }
 /** The Crow King hovers, takes aim, dives, and gets his beak stuck. That's when to jump on him. */
 function king(s, f) {
-  const top = f.y0 - 6.4, rage = 3 - f.hp;
+  const top = f.y0 - 5.5, rage = 3 - f.hp;
   if (f.mode === 'wait') { f.clock = 0; if (s.x > f.from) { f.mode = 'hover'; s.news.push({ kind: 'roar' }); } return; }
   if (s.x < f.from - 8) { f.mode = 'wait'; f.y = f.y0 - 7; return; }
   if (f.mode === 'hover') { const goal = Math.max(f.from + 1, Math.min(f.to, s.x)); f.x += Math.max(-6.5 * DT, Math.min(6.5 * DT, goal - f.x)); f.y += (top + Math.sin(f.clock / 14) * 0.35 - f.y) * 0.08; if (f.clock > 105 - rage * 22) { f.mode = 'aim'; f.clock = 0; s.news.push({ kind: 'aim' }); } }

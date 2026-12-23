@@ -1,28 +1,26 @@
-// Every sound and tune is made here on the spot, so there are no audio files.
-let ctx = null, out = null, tunes = null, noise = null, muted = false, timer = 0, song = null, beat = 0, next = 0;
+// Sound effects are made here on the spot. The music comes from the soundtrack folder.
+import { TRACKS } from './soundtrack/tracks.js';
+const LENGTH = Object.fromEntries(TRACKS.map((t) => [t.id, t.loop]));
+let ctx = null, out = null, tunes = null, noise = null, muted = false;
 export function wake() {
-  if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)(); out = ctx.createGain(); out.gain.value = muted ? 0 : 1; const c = ctx.createDynamicsCompressor(); out.connect(c).connect(ctx.destination); tunes = ctx.createGain(); tunes.gain.value = 0.5; tunes.connect(out); noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; timer = setInterval(play, 60); }
+  if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)(); out = ctx.createGain(); out.gain.value = muted ? 0 : 1; const c = ctx.createDynamicsCompressor(); out.connect(c).connect(ctx.destination); tunes = ctx.createGain(); tunes.gain.value = 0.42; tunes.connect(out); noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
   ctx.resume();
 }
 export function mute(on) { muted = on; if (out) out.gain.setTargetAtTime(on ? 0 : 1, ctx.currentTime, 0.03); }
 export const isMuted = () => muted;
-function tone(from, to, length, volume, { type = 'sine', wait = 0, at = 0, into = out } = {}) { if (!ctx) return; const o = ctx.createOscillator(), g = ctx.createGain(), t = at || ctx.currentTime + wait; o.type = type; o.frequency.setValueAtTime(from, t); if (to !== from) o.frequency.exponentialRampToValueAtTime(to, t + length); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(volume, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + length); o.connect(g).connect(into); o.start(t); o.stop(t + length + 0.03); }
-function hiss(length, volume, from, to = from, { at = 0, into = out, wait = 0 } = {}) { if (!ctx) return; const n = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(), t = at || ctx.currentTime + wait; n.buffer = noise; f.type = 'bandpass'; f.Q.value = 0.8; f.frequency.setValueAtTime(from, t); f.frequency.exponentialRampToValueAtTime(to, t + length); g.gain.setValueAtTime(volume, t); g.gain.exponentialRampToValueAtTime(0.0001, t + length); n.connect(f).connect(g).connect(into); n.start(t, Math.random() * 0.5, length); }
+function tone(from, to, length, volume, { type = 'sine', wait = 0 } = {}) { if (!ctx) return; const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + wait; o.type = type; o.frequency.setValueAtTime(from, t); if (to !== from) o.frequency.exponentialRampToValueAtTime(to, t + length); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(volume, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + length); o.connect(g).connect(out); o.start(t); o.stop(t + length + 0.03); }
+function hiss(length, volume, from, to = from, { wait = 0 } = {}) { if (!ctx) return; const n = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(), t = ctx.currentTime + wait; n.buffer = noise; f.type = 'bandpass'; f.Q.value = 0.8; f.frequency.setValueAtTime(from, t); f.frequency.exponentialRampToValueAtTime(to, t + length); g.gain.setValueAtTime(volume, t); g.gain.exponentialRampToValueAtTime(0.0001, t + length); n.connect(f).connect(g).connect(out); n.start(t, Math.random() * 0.5, length); }
 
-// Tunes: [notes a minute, root note, scale, chords, tune]. A dot is a rest.
-const MAJOR = [0, 2, 4, 5, 7, 9, 11], MINOR = [0, 2, 3, 5, 7, 8, 10], DORIAN = [0, 2, 3, 5, 7, 9, 10], LYDIAN = [0, 2, 4, 6, 7, 9, 11];
-const SONGS = {
-  map: [208, 57, MAJOR, [0, 3, 4, 0], '4.2.4.7. 5.4.2... 1.2.4.5. 4.......'], meadow: [264, 60, MAJOR, [0, 5, 3, 4], '4.45.4.2 7.6.5... 3.35.3.1 4.5.6.4.'], orchard: [232, 55, DORIAN, [0, 3, 0, 4], '4..4.2.4 5..5.7.. 4..2.1.2 0...4...'], hills: [252, 62, LYDIAN, [0, 1, 0, 4], '7...4.5. 6.5.3... 7...8.7. 4.......'], cave: [176, 50, MINOR, [0, 5, 2, 4], '7...2... 4..5.4.. 2...6... 4.......'],
-  harbour: [270, 58, MAJOR, [0, 4, 5, 3], '4.7.4.2. 1.2.4... 7.9.7.4. 5.4.2.1.'], snow: [204, 64, MAJOR, [0, 2, 3, 4], '7.4.2.4. 6.4.1... 5.3.0.3. 4...6...'], storm: [276, 57, DORIAN, [0, 6, 3, 4], '0.2.4.7. 6.5.4... 3.5.7.5. 4.1.4...'], roost: [256, 49, MINOR, [0, 0, 5, 4], '0.0.7.0. 5.4.2... 0.0.5.0. 4.3.1...'], king: [312, 49, MINOR, [0, 1, 0, 4], '0.0.0.2. 1.1.1.3. 0.0.0.5. 4.4.3.1.'],
-};
-export function music(name) { if (song !== name) { song = name; beat = 0; next = ctx ? ctx.currentTime + 0.12 : 0; } }
-function play() {
-  if (!ctx || !song || document.hidden || muted) { next = ctx ? ctx.currentTime + 0.1 : 0; return; } const [bpm, root, scale, chords, text] = SONGS[song], tune = text.replaceAll(' ', ''), len = 60 / bpm, note = (d, up = 0) => 440 * 2 ** ((root + up + scale[((d % 7) + 7) % 7] + 12 * Math.floor(d / 7) - 69) / 12); if (next < ctx.currentTime) next = ctx.currentTime + 0.05;
-  while (next < ctx.currentTime + 0.2) {
-    const bar = Math.floor(beat / 8), chord = chords[bar % 4], q = beat % 8, round = Math.floor(bar / 4) % 4, o = { at: next, into: tunes }; if (q === 0 || q === 3 && round) tone(note(chord, -12), note(chord, -12), len * 2.4, 0.15, { ...o, type: 'triangle' }); if (q === 4) tone(note(chord + 4, -24), note(chord + 4, -24), len * 2, 0.13, { ...o, type: 'triangle' });
-    if (q % 2 === 1 || q === 4) tone(note(chord + [0, 2, 4, 2][(q >> 1) % 4], 0), note(chord + [0, 2, 4, 2][(q >> 1) % 4], 0), len * 1.1, 0.032, { ...o, type: 'triangle' }); if (round) { const n = tune[beat % 32]; if (n !== '.') { const f = note(+n, 12); tone(f, f, len * 1.9, 0.07, { ...o, type: round === 3 ? 'triangle' : 'sine' }); tone(f * 2, f * 2, len * 0.7, 0.012, o); } } if (q % 2 === 0) hiss(0.04, q === 4 ? 0.07 : 0.028, 6500, 6500, o); beat++; next += len;
-  }
+// Music: loops made by soundtrack/make.py. Each file has half a second of overlap at both ends, so it repeats without a gap.
+let song = null, now = null; const loops = new Map();
+const fetchLoop = (name) => { if (!loops.has(name)) loops.set(name, fetch(new URL(`./soundtrack/loops/${name}.mp3`, import.meta.url)).then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then((b) => ctx.decodeAudioData(b)).catch(() => { loops.delete(name); return null; })); return loops.get(name); };
+export async function music(name) {
+  if (song === name) return; song = name; if (!ctx) return; if (now) { now.gain.gain.setTargetAtTime(0, ctx.currentTime, 0.18); now.source.stop(ctx.currentTime + 1.2); now = null; } if (!name) return;
+  const sound = await fetchLoop(name); if (!sound || song !== name) return; const source = ctx.createBufferSource(), gain = ctx.createGain(); source.buffer = sound; source.loop = true; source.loopStart = 0.5; source.loopEnd = 0.5 + LENGTH[name]; gain.gain.setValueAtTime(0.0001, ctx.currentTime); gain.gain.exponentialRampToValueAtTime(1, ctx.currentTime + 0.35); source.connect(gain).connect(tunes); source.start(0, 0.5); now = { source, gain };
 }
+/** Fetches a tune before it's needed */
+export const ready = (name) => { if (ctx) fetchLoop(name); };
+document.addEventListener('visibilitychange', () => { if (ctx) document.hidden ? ctx.suspend() : ctx.resume(); });
 const C = (n) => 523.25 * 2 ** (n / 12); let run = 0, last = 0;
 export const fx = {
   jump: () => { tone(300, 620, 0.16, 0.09, { type: 'triangle' }); hiss(0.1, 0.03, 1500, 3000); }, glide: () => hiss(0.5, 0.09, 700, 1500), land: (hard) => { hiss(0.08, hard ? 0.14 : 0.06, 320, 160); }, seed: () => { const now = performance.now(); run = now - last < 450 ? Math.min(run + 1, 9) : 0; last = now; const n = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21][run]; tone(C(n), C(n), 0.16, 0.06); tone(C(n + 12), C(n + 12), 0.1, 0.02, { wait: 0.03 }); },

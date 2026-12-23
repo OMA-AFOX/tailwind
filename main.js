@@ -15,7 +15,7 @@ const go = { left: false, right: false, jump: false };
 // ---- the map ----
 let at = Math.min(7, save.at), goal = at, facing = 1; const open = () => Math.min(7, save.done);
 function walk(to) { if (to < 0 || to > open() || mode !== 'map') return; goal = to; card(); sound.fx.tick(); }
-function card() { const L = LEVELS[goal]; $('name').textContent = L.name; $('number').textContent = `Level ${goal + 1}`; $('found').innerHTML = [0, 1, 2].map((i) => `<i class="${save.feathers[goal] & (1 << i) ? 'got' : ''}"></i>`).join(''); $('time').textContent = save.best[goal] ? `Best time ${save.best[goal].toFixed(1)}s` : save.done > goal ? '' : 'Not finished yet'; }
+function card() { const L = LEVELS[goal]; sound.ready(L.theme); if (goal === 7) sound.ready('king'); $('name').textContent = L.name; $('number').textContent = `Level ${goal + 1}`; $('found').innerHTML = [0, 1, 2].map((i) => `<i class="${save.feathers[goal] & (1 << i) ? 'got' : ''}"></i>`).join(''); $('time').textContent = save.best[goal] ? `Best time ${save.best[goal].toFixed(1)}s` : save.done > goal ? '' : 'Not finished yet'; }
 function toMap() { mode = 'map'; s = null; show('map'); card(); sound.music('map'); $('total').textContent = `${total()} of 24`; }
 const total = () => save.feathers.reduce((n, f) => n + (f & 1) + ((f >> 1) & 1) + ((f >> 2) & 1), 0);
 function show(name) { document.body.dataset.mode = name; for (const id of ['titlecard', 'mapcard', 'pause', 'finish']) $(id).hidden = true; if (name === 'title') $('titlecard').hidden = false; if (name === 'map') $('mapcard').hidden = false; if (name === 'pause') $('pause').hidden = false; if (name === 'finish') $('finish').hidden = false; }
@@ -32,6 +32,7 @@ function hud() { $('hearts').innerHTML = [0, 1, 2].map((i) => `<i class="${i < s
 const burst = (n, x, y, o) => { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, v = (o.v || 3) * (0.35 + Math.random() * 0.8); bits.push({ x, y, vx: Math.cos(a) * v + (o.vx || 0), vy: Math.sin(a) * v * (o.flat || 1) - (o.up || 0), g: o.g ?? 9, life: (o.life || 0.6) * (0.6 + Math.random() * 0.6), age: 0, r: (o.r || 0.1) * (0.6 + Math.random() * 0.8), c: Array.isArray(o.c) ? o.c[i % o.c.length] : o.c, kind: o.kind }); } };
 const pop = (text, x, y) => pops.push({ text, x, y, age: 0 });
 function happen(n) {
+  window.__tailwind.heard?.(n);
   const t = THEMES[LEVELS[level].theme]; sound.fx[n.kind]?.(n.hard);
   if (n.kind === 'jump') { look.squash = -0.2; burst(5, n.x, n.y, { c: '#ffffffb0', v: 1.6, flat: 0.3, g: -1, life: 0.35, r: 0.12 }); }
   if (n.kind === 'land') { look.squash = n.hard ? 0.26 : 0.14; if (n.hard) burst(7, n.x, n.y, { c: '#ffffffb0', v: 2.4, flat: 0.25, g: -1, life: 0.4, r: 0.13 }); }
@@ -55,7 +56,7 @@ function onward() { if (mode !== 'finish') return; const i = level; wipe(() => {
 function pause(on) { if (on && mode === 'level' && !s.won) { mode = 'pause'; show('pause'); $('resume').focus({ preventScroll: true }); } else if (!on && mode === 'pause') { mode = 'level'; show('level'); } }
 
 // ---- drawing ----
-function fit() { ts = Math.min(h / 14.5, w / 12); }
+function fit() { ts = Math.min(h / 14.5, w / 12) * (window.__tailwind?.zoom || 1); }
 function resize() { w = innerWidth; h = innerHeight; dpr = Math.min(2, devicePixelRatio || 1); stage.width = Math.round(w * dpr); stage.height = Math.round(h * dpr); fit(); if (s) { land = terrain(LEVELS[level], ts * dpr); sky = backdrop(LEVELS[level].theme, stage.width, stage.height); aimCamera(1); } }
 function aimCamera(k) {
   const cols = w / ts, rows = h / ts, tall = h > w, low = tall ? 5.4 : 0; cam.ahead += ((s.face * Math.min(3.2, cols * 0.13) + s.vx * 0.12) - cam.ahead) * Math.min(1, k * 0.35); const x = Math.max(0, Math.min(s.W - cols, s.x + cam.ahead - cols / 2)); let y = s.y - rows * (tall ? 0.52 : 0.6); y = Math.min(s.H - rows + low, y); if (s.H + low > rows) y = Math.max(Math.min(THEMES[LEVELS[level].theme].dark ? 0 : -1.5, s.H - rows + low), y); cam.x += (x - cam.x) * Math.min(1, k); cam.y += (y - cam.y) * Math.min(1, k * (s.vy > 12 ? 1.6 : 0.6));

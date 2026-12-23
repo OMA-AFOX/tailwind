@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Tailwind: the soundtrack</title>
+    <meta name="description" content="Ten tracks from Tailwind, one for each level, the map and the Crow King." />
+    <meta name="theme-color" content="#3b2440" />
+    <link rel="icon" type="image/svg+xml" href="../icon.svg" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <canvas id="scene" aria-hidden="true"></canvas>
+    <a class="corner" href="../../">← Experiments</a>
+    <a class="corner right" href="../">Play the game</a>
+    <main>
+      <header><p>Tailwind, the soundtrack</p><h1 id="name"></h1><p id="where"></p></header>
+      <section id="deck">
+        <div id="controls">
+          <button id="prev" type="button" aria-label="Previous track"><svg viewBox="0 0 24 24"><path d="M6 5h2.500v14H6zM19 5v14L9.500 12z" /></svg></button>
+          <button id="play" type="button" aria-label="Play"><svg viewBox="0 0 24 24"><path class="go" d="M7 4.500v15L20 12z" /><path class="stop" d="M6.500 5h4v14h-4zM13.500 5h4v14h-4z" /></svg></button>
+          <button id="next" type="button" aria-label="Next track"><svg viewBox="0 0 24 24"><path d="M15.500 5H18v14h-2.500zM5 5v14l9.500-7z" /></svg></button>
+          <span id="now">0:00</span><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Position in the track" /><span id="length"></span>
+        </div>
+        <ol id="list"></ol>
+        <p id="note">Every note is made by a small program, with no recordings of real instruments. <a id="save" download>Download this track</a></p>
+      </section>
+    </main>
+    <script type="module" src="./player.js"></script>
+  </body>
+</html>

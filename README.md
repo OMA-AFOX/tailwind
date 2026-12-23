@@ -10,14 +10,16 @@ Arrow keys or A and D to run. Space to jump, and hold it in the air to glide. On
 
 ## Files
 
-HTML, CSS and JavaScript. There is nothing to install or build, and no picture or sound files.
+HTML, CSS and JavaScript. There is nothing to install or build.
 
 - `game.js`: the rules. How the fox runs and jumps is set by `MOVE` at the top.
 - `levels.js`: the eight levels, built left to right from short pieces. The key is at the top.
 - `world.js`: skies, scenery and ground, with a palette for each level in `THEMES`.
 - `sprites.js`: the fox, creatures and objects.
 - `map.js`: the island.
-- `sound.js`: effects and a tune for each level.
+- `sound.js`: sound effects, and playing the music.
+- `soundtrack/`: the album page. `make.py` writes and performs all ten tracks, and `loops/` holds the versions the game plays.
+- `video/`: the 30-second launch video and its page.
 - `main.js`: ties it together: screens, buttons, camera and saving.
 - `solve.mjs`: plays the levels by itself, to prove they can be finished. Run it with `node solve.mjs`, or `node solve.mjs 3` for one level.
 
