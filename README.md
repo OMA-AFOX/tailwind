@@ -21,7 +21,7 @@ HTML, CSS and JavaScript. There is nothing to install or build.
 - `save.js`: keeping your place: in the browser, as a file or as a link. A level you're halfway through is kept as the list of buttons pressed, and played again to get back to the same spot.
 - `scores.js`: the best times button. It's kept in the site's repo, which also holds copies of `game.js` and `levels.js` to check times with, so change them together, and raise `VERSION` in `game.js`.
 - `sound.js`: sound effects, and playing the music.
-- `soundtrack/`: the album page. `score.py` holds all ten tunes, each in its own style, `make.py` performs them, and `loops/` holds the versions the game plays.
+- `soundtrack/`: the album page. `score.py` holds all ten tunes, each in its own style, `make.py` performs them, `games.py` holds the tunes for the other games, and `loops/` holds the versions the game plays.
 - `video/`: the 30-second launch video and its page.
 - `main.js`: ties it together: screens, buttons, camera and saving.
 - `solve.mjs`: plays the levels by itself, to prove they can be finished. Run it with `node solve.mjs`, or `node solve.mjs 3` for one level.
