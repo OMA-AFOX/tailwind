@@ -1,15 +1,24 @@
 // Tailwind: ties the rules, the pictures, the sound and the buttons together.
-import { DT, MOVE, TILE as T, begin, step, tile } from './game.js';
+import { DT, MOVE, TILE as T, VERSION, again, begin, bits as pressed, step, tile } from './game.js';
 import { LEVELS } from './levels.js';
 import { STOPS, makeMap } from './map.js';
+import { add, fromFile, fromLink, link, load, same, store, tidy, toFile } from './save.js';
+import { arcade } from './scores.js';
 import * as sound from './sound.js';
 import { banner, fox, pinwheel, shroom } from './sprites.js';
 import { boxStamp, crumbleStamp, dot, featherStamp, foeStamp, fogStamp, raftStamp, resizeStamps, seedStamp, shroomStamp } from './stamps.js';
 import { THEMES, backdrop, terrain } from './world.js';
 
-const $ = (id) => document.getElementById(id), stage = $('stage'), g = stage.getContext('2d', { alpha: false }), map = makeMap(), KEY = 'tailwind';
-let save = { done: 0, at: 0, feathers: Array(8).fill(0), best: Array(8).fill(0) }; try { save = { ...save, ...JSON.parse(localStorage.getItem(KEY)) }; } catch { /* first visit */ }
-const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { /* private mode */ } };
+const $ = (id) => document.getElementById(id), stage = $('stage'), g = stage.getContext('2d', { alpha: false }), map = makeMap(), TOP = 18000; // times over five minutes can't be posted
+let s = null, level = 0, moves = [], last = -1, frozen = false, marked = 0, won = null;
+const board = arcade('tailwind', { boards: [...LEVELS.map((L, i) => [`tailwind-${i + 1}`, `${i + 1}. ${L.name}`]), ['tailwind', 'The whole island']], own: true });
+
+// ---- keeping your place ----
+let save = load(), kept = true; const gift = fromLink(), had = save; if (gift) save = add(save, gift);
+const keep = () => (kept = store(save));
+/** Notes exactly where the fox is, by keeping every button pressed so far. Going back in plays them again in an instant. */
+function mark() { if (!s || s.won || s.t < 90) return; marked = s.t; save.run = { level, steps: s.t, version: VERSION, moves }; keep(); }
+if (save.run && save.run.version !== VERSION) save.run = null;
 let mode = 'title', w = 1, h = 1, dpr = 1, ts = 40, time = 0, first = true;
 const go = { left: false, right: false, jump: false, press: false };
 
@@ -17,16 +26,18 @@ const go = { left: false, right: false, jump: false, press: false };
 let at = Math.min(7, save.at), goal = at, facing = 1; const open = () => Math.min(7, save.done);
 function walk(to) { if (to < 0 || to > open() || mode !== 'map') return; goal = to; card(); sound.fx.tick(); }
 function card() { const L = LEVELS[goal]; sound.ready(L.theme); if (goal === 7) sound.ready('king'); $('name').textContent = L.name; $('number').textContent = `Level ${goal + 1}`; $('found').innerHTML = [0, 1, 2].map((i) => `<i class="${save.feathers[goal] & (1 << i) ? 'got' : ''}"></i>`).join(''); $('time').textContent = save.best[goal] ? `Best time ${save.best[goal].toFixed(1)}s` : save.done > goal ? '' : 'Not finished yet'; }
-function toMap() { mode = 'map'; s = null; show('map'); card(); sound.music('map'); $('total').textContent = `${total()} of 24`; }
+function toMap() { mode = 'map'; s = null; if (save.run) { save.run = null; keep(); } show('map'); card(); sound.music('map'); $('total').textContent = `${total()} of 24`; }
 const total = () => save.feathers.reduce((n, f) => n + (f & 1) + ((f >> 1) & 1) + ((f >> 2) & 1), 0);
-function show(name) { document.body.dataset.mode = name; for (const id of ['titlecard', 'mapcard', 'pause', 'finish']) $(id).hidden = true; if (name === 'title') $('titlecard').hidden = false; if (name === 'map') $('mapcard').hidden = false; if (name === 'pause') $('pause').hidden = false; if (name === 'finish') $('finish').hidden = false; }
+function show(name) { document.body.dataset.mode = name; for (const id of ['titlecard', 'mapcard', 'pause', 'finish', 'savecard']) $(id).hidden = true; if (name === 'title') $('titlecard').hidden = false; if (name === 'map') $('mapcard').hidden = false; if (name === 'pause') $('pause').hidden = false; if (name === 'finish') $('finish').hidden = false; }
 
 // ---- a level ----
-let s = null, land = null, sky = null, level = 0, cam = { x: 0, y: 0, ahead: 0, shake: 0 }, bits = [], look = {}, was = {}, acc = 0, curtain = null, told = null, motes = [], bumps = [], pops = [];
-function startLevel(i) {
-  level = i; s = begin(LEVELS[i]); fit(); land = terrain(LEVELS[i], ts * dpr); sky = backdrop(LEVELS[i].theme, stage.width, stage.height); resizeStamps(ts * dpr); slow = 0; bits = []; bumps = []; pops = []; told = null; acc = 0; go.press = false; look = { wag: 0, flow: 0, run: 0, stride: 0, glide: 0, squash: 0, spin: 0.5, speed: 0, checks: new Set(), press: new Map(), time: 0 }; was = { x: s.x, y: s.y };
+let land = null, sky = null, cam = { x: 0, y: 0, ahead: 0, shake: 0 }, bits = [], look = {}, was = {}, acc = 0, curtain = null, told = null, motes = [], bumps = [], pops = [];
+function startLevel(i, run = null) {
+  level = i; const flags = []; if (run) { s = again(LEVELS[i], run.moves, run.steps, (n) => { if (n.kind === 'check') flags.push(n.x); }); s.news = []; moves = run.moves; last = moves.at(-1)?.[1] ?? 0; frozen = true; } else { s = begin(LEVELS[i]); moves = []; last = 0; frozen = false; save.run = null; } marked = s.t; won = null; fit(); land = terrain(LEVELS[i], ts * dpr); sky = backdrop(LEVELS[i].theme, stage.width, stage.height); resizeStamps(ts * dpr); slow = 0; bits = []; bumps = []; pops = []; told = null; acc = 0; go.press = false; look = { wag: 0, flow: 0, run: 0, stride: 0, glide: 0, squash: 0, spin: 0.5, speed: 0, checks: new Set(flags), press: new Map(), time: 0 }; was = { x: s.x, y: s.y };
   cam = { x: s.x - w / ts / 2, y: 0, ahead: 0, shake: 0 }; aimCamera(1); was = { x: s.x, y: s.y, cx: cam.x, cy: cam.y }; const kinds = { puff: 26, leaf: 26, glow: 34, spray: 16, snow: 70, streak: 26, ember: 34 }, kind = THEMES[LEVELS[i].theme].motes; motes = Array.from({ length: kinds[kind] }, () => ({ x: Math.random(), y: Math.random(), z: 0.4 + Math.random() * 0.9, p: Math.random() * 7 })); mode = 'level'; show('level'); hud(); sound.music(LEVELS[i].theme); $('banner').innerHTML = `<small>Level ${i + 1}</small>${LEVELS[i].name}`; $('banner').className = ''; void $('banner').offsetWidth; $('banner').className = 'on';
 }
+/** Back to the middle of the level you left */
+function rejoin() { const run = save.run; at = goal = run.level; wipe(() => { startLevel(run.level, run); if (s.won) { save.run = null; toMap(); } }); }
 /** Closes a circle of dark around the fox, does something, then opens it again */
 function wipe(then) { if (curtain) return; curtain = { t: 0, then }; }
 function hud() { $('hearts').innerHTML = [0, 1, 2].map((i) => `<i class="${i < s.hearts ? 'full' : ''}"></i>`).join(''); $('seeds').textContent = s.seeds; $('feathers').innerHTML = [0, 1, 2].map((i) => `<i class="${s.feathers & (1 << i) ? 'got' : save.feathers[level] & (1 << i) ? 'had' : ''}"></i>`).join(''); }
@@ -46,15 +57,20 @@ function happen(n) {
   if (n.kind === 'crumble') burst(9, n.x, n.y + 0.2, { c: ['#c4b8ab', '#9a8f86'], v: 1.6, g: 16, r: 0.14, life: 0.8 }); if (n.kind === 'shatter') burst(10, n.x, n.y - 0.2, { c: ['#dff4ff', '#9fd2f2'], v: 4, g: 14 });
   if (n.kind === 'check') { look.checks.add(n.x); burst(16, n.x, n.y - 1.5, { c: ['#19b5a5', '#ffd23f', '#fff'], v: 4, g: 5, life: 0.8 }); pop('Checkpoint', n.x, n.y - 2.1); } if (n.kind === 'roar') { cam.shake = 0.3; sound.music('king'); } if (n.kind === 'slam') { cam.shake = 0.6; burst(20, n.x, n.y, { c: ['#c98aac', '#8a5c86'], v: 5, up: 3, g: 14, r: 0.16 }); }
   if (n.kind === 'king') { cam.shake = 0.4; burst(26, n.x, n.y - 1, { c: ['#4f3f73', '#241c3b', '#ffd23f'], v: 7, up: 2, g: 5, life: 1.2, r: 0.17 }); if (!n.hp) { pop('The winds are free!', n.x, n.y - 2); sound.music('roost'); } } if (n.kind === 'back' && n.again) { sound.fx.back(); if (s.x < 1e9 && LEVELS[level].theme === 'roost') sound.music('roost'); }
-  if (n.kind === 'won') { burst(50, n.x, n.y - 2.5, { c: ['#ff6f59', '#ffd23f', '#19b5a5', '#fff'], v: 8, g: 4, life: 1.6, r: 0.12 }); setTimeout(finish, 1700); }
+  if (n.kind === 'won') { burst(50, n.x, n.y - 2.5, { c: ['#ff6f59', '#ffd23f', '#19b5a5', '#fff'], v: 8, g: 4, life: 1.6, r: 0.12 }); record(); setTimeout(finish, 1700); }
   if (['hurt', 'fall', 'back', 'seed', 'box', 'feather', 'check'].includes(n.kind)) hud();
 }
+/** Saved the moment the pinwheel turns, not after the celebration */
+function record() {
+  const i = level, steps = s.t - s.won, secs = steps / 60, before = save.best[i], news = i === save.done; save.best[i] = before ? Math.min(before, secs) : secs; save.feathers[i] |= s.feathers; if (news) save.done = i + 1; save.at = i; save.run = null; keep(); won = { secs, before, news };
+  if (steps < TOP) board.end(steps, moves, undefined, `tailwind-${i + 1}`); $('brag').hidden = !board.live || steps >= TOP;
+}
 function finish() {
-  if (mode !== 'level' || !s?.won) return; const i = level, secs = (s.t - s.won) / 60, before = save.best[i], news = i === save.done; save.best[i] = before ? Math.min(before, secs) : secs; save.feathers[i] |= s.feathers; if (news) save.done = i + 1; save.at = i; keep();
+  if (mode !== 'level' || !s?.won || !won) return; const i = level, { secs, before, news } = won;
   $('fname').textContent = i === 7 && news ? 'All eight winds are free' : LEVELS[i].name; $('fline').textContent = i === 7 && news ? 'The Crow King has flown, and every pinwheel on the island is turning.' : news ? 'The wind is back, and the way ahead is clear.' : 'The pinwheel is still turning nicely.'; $('fstats').innerHTML = `<li><b>${secs.toFixed(1)}s</b>${before && secs < before ? 'New best time' : 'Time'}</li><li><b>${s.seeds}</b>Seeds</li><li><b>${[0, 1, 2].filter((k) => save.feathers[i] & (1 << k)).length} of 3</b>Feathers</li>`; mode = 'finish'; show('finish'); $('onward').focus({ preventScroll: true });
 }
 function onward() { if (mode !== 'finish') return; const i = level; wipe(() => { at = goal = i; toMap(); if (i < 7 && save.done > i) { goal = i + 1; save.at = goal; keep(); card(); } }); }
-function pause(on) { if (on && mode === 'level' && !s.won) { mode = 'pause'; show('pause'); $('resume').focus({ preventScroll: true }); } else if (!on && mode === 'pause') { mode = 'level'; show('level'); } }
+function pause(on) { if (on && mode === 'level' && !s.won) { mark(); mode = 'pause'; show('pause'); $('resume').focus({ preventScroll: true }); } else if (!on && mode === 'pause') { mode = 'level'; show('level'); } }
 
 // ---- drawing ----
 function fit() { ts = Math.min(h / 14.5, w / 12) * (window.__tailwind?.zoom || 1); ts = Math.round(ts * dpr * 8) / 8 / dpr; }
@@ -90,7 +106,7 @@ function mote(t, cx, cy, cols, rows, dt) { const kind = t.motes; for (const m of
 function frame(now) {
   const gap = now - (frame.last || now), dt = Math.min(0.05, gap / 1000); frame.last = now; pace(gap); time += dt; requestAnimationFrame(frame); g.setTransform(1, 0, 0, 1, 0, 0);
   if (s) {
-    if (mode === 'level' || mode === 'finish') { for (acc = Math.min(acc + dt, 0.1); acc >= DT; acc -= DT) { was = { x: s.x, y: s.y, cx: cam.x, cy: cam.y }; for (const f of s.foes) { f.ox = f.x; f.oy = f.y; } step(s, window.__tailwind.auto ? window.__tailwind.auto[s.t] || {} : curtain ? {} : go); go.press = false; for (const n of s.news) happen(n); const v = Math.min(1, Math.abs(s.vx) / MOVE.speed); look.run += (v - look.run) * 0.25; look.wag += (3 + look.run * 8) * DT; look.flow += ((s.ground ? 0 : s.vy) - look.flow) * 0.3; look.stride += Math.abs(s.vx) * DT * 2.9; look.glide += ((s.gliding ? 1 : 0) - look.glide) * 0.22; look.squash *= 0.84; look.speed += ((s.won ? 13 : 0) - look.speed) * 0.03; look.spin += look.speed * DT; if (s.won === 40 || s.won > 40 && s.ground && s.won % 50 === 0 && s.won < 160) look.squash = -0.2; for (const b of bumps) b.t += DT; cam.shake = Math.max(0, cam.shake - DT * 0.9); aimCamera(0.13); if (s.gliding && s.t % 5 === 0) burst(1, s.x - s.face * 0.7, s.y - 1.1, { c: '#ffffffa0', v: 0.6, vx: -s.vx * 0.2, g: 0, life: 0.5, r: 0.06 }); }
+    if (mode === 'level' || mode === 'finish') { if (frozen && !curtain) frozen = false; for (acc = frozen ? 0 : Math.min(acc + dt, 0.1); acc >= DT; acc -= DT) { was = { x: s.x, y: s.y, cx: cam.x, cy: cam.y }; for (const f of s.foes) { f.ox = f.x; f.oy = f.y; } const use = window.__tailwind.auto ? window.__tailwind.auto[s.t] || {} : curtain ? {} : go, b = pressed(use); if (b !== last && !s.won) { moves.push([s.t, b]); last = b; } step(s, use); go.press = false; if (s.t - marked > 240) mark(); for (const n of s.news) happen(n); const v = Math.min(1, Math.abs(s.vx) / MOVE.speed); look.run += (v - look.run) * 0.25; look.wag += (3 + look.run * 8) * DT; look.flow += ((s.ground ? 0 : s.vy) - look.flow) * 0.3; look.stride += Math.abs(s.vx) * DT * 2.9; look.glide += ((s.gliding ? 1 : 0) - look.glide) * 0.22; look.squash *= 0.84; look.speed += ((s.won ? 13 : 0) - look.speed) * 0.03; look.spin += look.speed * DT; if (s.won === 40 || s.won > 40 && s.ground && s.won % 50 === 0 && s.won < 160) look.squash = -0.2; for (const b of bumps) b.t += DT; cam.shake = Math.max(0, cam.shake - DT * 0.9); aimCamera(0.13); if (s.gliding && s.t % 5 === 0) burst(1, s.x - s.face * 0.7, s.y - 1.1, { c: '#ffffffa0', v: 0.6, vx: -s.vx * 0.2, g: 0, life: 0.5, r: 0.06 }); }
       const near = LEVELS[level].signs.find((q) => s.x > q.x - 5 && s.x < q.x + 5 && Math.abs(s.y - q.y) < 8); if (near !== told) { told = near; $('hint').textContent = near?.text || $('hint').textContent; $('hint').classList.toggle('on', !!near); } }
     drawLevel(mode === 'pause' ? 0 : dt, mode === 'pause' ? 1 : acc / DT);
   } else {
@@ -101,14 +117,36 @@ function frame(now) {
 
 // ---- buttons ----
 function enter() { if (mode !== 'map' || curtain || Math.abs(goal - at) > 0.02) return; sound.fx.open(); const i = goal; save.at = i; keep(); wipe(() => startLevel(i)); }
-function begun() { if (mode !== 'title') return; sound.wake(); toMap(); }
-$('start').textContent = save.done || save.at ? 'Carry on' : 'Start'; $('start').addEventListener('click', begun); $('play').addEventListener('click', enter); $('prev').addEventListener('click', () => walk(goal - 1)); $('next').addEventListener('click', () => walk(goal + 1)); $('resume').addEventListener('click', () => pause(false)); $('leave').addEventListener('click', () => { if (mode === 'pause') wipe(() => { at = goal = level; toMap(); }); }); $('onward').addEventListener('click', onward); $('stop').addEventListener('click', () => pause(true));
+
+function begun() { if (mode !== 'title' || curtain) return; sound.wake(); if (save.run) rejoin(); else toMap(); }
+// ---- the save card ----
+const found = (v) => v.feathers.reduce((n, f) => n + (f & 1) + ((f >> 1) & 1) + ((f >> 2) & 1), 0), many = (n) => `${n} golden feather${n === 1 ? '' : 's'}`;
+function saveCard(note = '') {
+  $('savecard').hidden = false; $('mapcard').hidden = true; $('mine').textContent = save.done ? `You’ve finished ${save.done === 8 ? 'all eight levels' : `${save.done} level${save.done === 1 ? '' : 's'}`} and found ${many(found(save))}.` : 'You haven’t finished a level yet.';
+  $('how').textContent = kept ? 'The game also saves by itself, even halfway through a level, so you can close it whenever you like.' : 'This browser isn’t keeping saves, perhaps because it’s a private window. Save to a file or copy a link before you go.'; $('said').textContent = note; if (!kept) $('more').open = true;
+}
+const shut = () => { $('savecard').hidden = true; if (mode === 'map') { $('mapcard').hidden = false; card(); $('total').textContent = `${total()} of 24`; } };
+/** Adds a save from somewhere else to this one */
+function take(v) { const both = add(save, v), news = !same(both, save); save = both; if (news) at = goal = Math.min(7, save.at); keep(); return news ? 'Added to your game.' : 'You already have everything in that save.'; }
+$('keep').addEventListener('click', () => (mode === 'map' ? saveCard() : 0)); $('close').addEventListener('click', shut);
+$('now').addEventListener('click', () => { keep(); navigator.storage?.persist?.().catch(() => {}); saveCard(kept ? 'Saved on this device.' : 'This browser wouldn’t keep it.'); });
+$('file').addEventListener('click', async () => {
+  const f = toFile(save); if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [f] })) { try { await navigator.share({ files: [f] }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); $('said').textContent = 'Saved to a file.';
+});
+$('pick').addEventListener('change', async (e) => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; const v = await fromFile(f); if (!v) { $('said').textContent = 'That isn’t a Tailwind save.'; return; } const run = v.run?.version === VERSION && !same(add(save, v), save) ? v.run : null, note = take({ ...v, run: null }); if (run) { save.run = run; keep(); shut(); rejoin(); } else saveCard(note); });
+$('open').addEventListener('click', () => $('pick').click()); $('link').addEventListener('click', async () => { const t = link(save); try { await navigator.clipboard.writeText(t); $('said').textContent = 'Link copied. It opens the game with this save.'; } catch { prompt('Copy this link:', t); } });
+$('scores').addEventListener('click', () => board.open(`tailwind-${goal + 1}`)); $('brag').addEventListener('click', () => board.open()); $('scores').hidden = !board.live;
+for (const n of ['pagehide', 'visibilitychange']) addEventListener(n, () => { if (n === 'pagehide' || document.hidden) mark(); }, true);
+if (gift) { const news = !same(save, had); keep(); $('gift').hidden = false; $('gift').textContent = news ? `Save opened: ${save.done} of 8 levels and ${many(found(save))}.` : 'That save has nothing new for you.'; } else if (gift === null) { $('gift').hidden = false; $('gift').textContent = 'That save link is broken. Ask for a new one.'; }
+
+$('start').textContent = save.done || save.at || save.run ? 'Carry on' : 'Start'; if (save.run) { $('where').hidden = false; $('where').textContent = `Level ${save.run.level + 1}, right where you left off`; } $('start').addEventListener('click', begun); $('play').addEventListener('click', enter); $('prev').addEventListener('click', () => walk(goal - 1)); $('next').addEventListener('click', () => walk(goal + 1)); $('resume').addEventListener('click', () => pause(false)); $('leave').addEventListener('click', () => { if (mode === 'pause') wipe(() => { at = goal = level; toMap(); }); }); $('onward').addEventListener('click', onward); $('stop').addEventListener('click', () => pause(true));
 $('sound').addEventListener('click', (e) => { sound.wake(); sound.mute(!sound.isMuted()); e.currentTarget.textContent = sound.isMuted() ? 'Sound off' : 'Sound on'; e.currentTarget.blur(); });
 const KEYS = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', Space: 'jump', ArrowUp: 'jump', KeyW: 'jump', KeyZ: 'jump', KeyX: 'jump' };
 addEventListener('keydown', (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey) return; const b = KEYS[e.code]; document.body.classList.remove('touch');
   if (mode === 'level') { if (b) { if (b === 'jump' && !e.repeat) go.press = true; go[b] = true; e.preventDefault(); } if ((e.code === 'Escape' || e.code === 'KeyP') && !e.repeat) pause(true); return; } if (e.repeat) return; if (mode === 'pause' && (e.code === 'Escape' || e.code === 'KeyP')) pause(false);
-  if (mode === 'map') { const d = { ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0], ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1] }[e.code]; if (d) { e.preventDefault(); if (Math.abs(goal - at) > 0.3) return; const [x, y] = STOPS[goal], best = [goal - 1, goal + 1].filter((i) => i >= 0 && i <= open()).map((i) => { const X = STOPS[i][0] - x, Y = STOPS[i][1] - y; return [(X * d[0] + Y * d[1]) / Math.hypot(X, Y), i]; }).sort((p, q) => q[0] - p[0])[0]; if (best && best[0] > 0.12) walk(best[1]); } if (e.code === 'Space' || e.code === 'Enter') { if (e.target.closest?.('button')?.id !== 'play') { e.preventDefault(); enter(); } } }
+  if (mode === 'map') { if (!$('savecard').hidden) { if (e.code === 'Escape') shut(); return; } const d = { ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0], ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1] }[e.code]; if (d) { e.preventDefault(); if (Math.abs(goal - at) > 0.3) return; const [x, y] = STOPS[goal], best = [goal - 1, goal + 1].filter((i) => i >= 0 && i <= open()).map((i) => { const X = STOPS[i][0] - x, Y = STOPS[i][1] - y; return [(X * d[0] + Y * d[1]) / Math.hypot(X, Y), i]; }).sort((p, q) => q[0] - p[0])[0]; if (best && best[0] > 0.12) walk(best[1]); } if (e.code === 'Space' || e.code === 'Enter') { if (e.target.closest?.('button')?.id !== 'play') { e.preventDefault(); enter(); } } }
 });
 addEventListener('keyup', (e) => { const b = KEYS[e.code]; if (b) go[b] = false; }); addEventListener('blur', () => { letGo(); pause(true); });
 stage.addEventListener('pointerdown', (e) => { if (mode !== 'map') return; const [x, y] = map.toMap(e.clientX, e.clientY), i = STOPS.findIndex(([a, b]) => Math.hypot(a - x, b - 20 - y) < 65); if (i === goal && Math.abs(at - goal) < 0.02) enter(); else if (i >= 0) walk(i); });
@@ -125,4 +163,4 @@ function touched(e) {
 const press = () => { for (const p of pads) { const on = fingers.includes(p); go[p.id] = on; p.classList.toggle('on', on); } }, letGo = () => { fingers = []; go.press = false; press(); };
 for (const n of ['touchstart', 'touchmove', 'touchend', 'touchcancel']) document.addEventListener(n, touched, { passive: false }); document.addEventListener('contextmenu', (e) => { if (e.target.closest('canvas, #pads')) e.preventDefault(); });
 if (matchMedia('(pointer: coarse)').matches) document.body.classList.add('touch'); addEventListener('resize', resize); resize(); show('title'); requestAnimationFrame(frame);
-window.__tailwind = { get s() { return s; }, get mode() { return mode; }, startLevel, go, get save() { return save; }, set save(v) { save = v; }, toMap, set at(v) { at = goal = v; } };
+window.__tailwind = { get s() { return s; }, get mode() { return mode; }, startLevel, go, get save() { return save; }, set save(v) { save = tidy(v); }, get moves() { return moves; }, rejoin, mark, toMap, set at(v) { at = goal = v; } };

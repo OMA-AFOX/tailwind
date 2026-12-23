@@ -1,6 +1,8 @@
 // The rules of Tailwind, with no pictures or sound. One step is a sixtieth of a second and distances are in tiles.
 // x is the fox's middle and y is her feet. y goes down, like the rows of the level.
-export const DT = 1 / 60;
+export const DT = 1 / 60, VERSION = 1; // change VERSION when a run played before would no longer turn out the same
+/** Sine from plain sums, because browsers round their own slightly differently and a run has to play back the same everywhere */
+const cos = (a) => sin(a + 1.5707963267948966), TURN = 6.283185307179586, sin = (a) => { a -= Math.floor(a / TURN + 0.5) * TURN; if (a > TURN / 4) a = TURN / 2 - a; else if (a < -TURN / 4) a = -TURN / 2 - a; const q = a * a; return a * (1 - (q / 6) * (1 - (q / 20) * (1 - (q / 42) * (1 - (q / 72) * (1 - (q / 110) * (1 - (q / 156) * (1 - q / 210))))))); };
 export const MOVE = { speed: 7.4, ground: 48, air: 34, stop: 52, iceGo: 15, iceStop: 5, jump: 18.7, up: 42, down: 64, fall: 19, glideFall: 2.3, glideTime: 66, spring: 25, bounce: 12.5, coyote: 6, buffer: 8, half: 0.36, tall: 0.86 };
 const c = (s) => s.charCodeAt(0), T = { air: 0, ground: c('#'), ice: c('i'), box: c('Q'), used: c('U'), plank: c('='), crumble: c('c'), thorn: c('^'), water: c('~'), spring: c('S'), seed: c('o') };
 export const TILE = T;
@@ -15,7 +17,7 @@ const wakeFoe = (f) => ({ ...f, x0: f.x, y0: f.y, vx: f.kind === 'beetle' ? -1.6
 export const copy = (s) => ({ ...s, grid: s.grid.slice(), safe: { ...s.safe }, check: { ...s.check }, crumble: s.crumble.map((k) => ({ ...k })), foes: s.foes.map((f) => ({ ...f })), movers: s.movers.map((m) => ({ ...m })), news: [] });
 export const tile = (s, col, row) => (col < 0 || col >= s.W ? T.ground : row < 0 || row >= s.H ? 0 : s.grid[row * s.W + col]);
 
-function place(s) { for (const m of s.movers) { const k = (1 - Math.cos((s.t / 60 / m.time + (m.phase || 0)) * Math.PI * 2)) / 2; m.px = m.x; m.py = m.y; m.x = m.x0 + m.dx * k; m.y = m.y0 + m.dy * k; } }
+function place(s) { for (const m of s.movers) { const k = (1 - cos((s.t / 60 / m.time + (m.phase || 0)) * Math.PI * 2)) / 2; m.px = m.x; m.py = m.y; m.x = m.x0 + m.dx * k; m.y = m.y0 + m.dy * k; } }
 const inSolid = (s, x, y) => { const H = MOVE.half; for (let r = Math.floor(y - MOVE.tall + 0.001); r <= Math.floor(y - 0.001); r++) for (let k = Math.floor(x - H); k <= Math.floor(x + H - 0.001); k++) if (solid(tile(s, k, r))) return true; return false; };
 
 function harm(s, from) {
@@ -85,7 +87,7 @@ function foes(s) {
     if (!near(f.x, s.x, 19)) continue; f.clock++; let high = 0.7, wide = 0.42, stomp = true, sharp = true;
     if (f.kind === 'beetle' || f.kind === 'hedgehog') { const next = f.x + f.vx * DT, k = Math.floor(next + Math.sign(f.vx) * 0.42), r = Math.floor(f.y + 0.02), under = tile(s, k, r); if (solid(tile(s, k, r - 1)) || !(solid(under) || under === T.plank) || [T.thorn, T.spring].includes(tile(s, k, r - 1))) f.vx *= -1; else f.x = next; if (f.kind === 'hedgehog') stomp = false; }
     else if (f.kind === 'frog') { const beat = f.clock % 96; if (beat === 60) { f.vy = -14.5; f.dir = s.x > f.x ? 1 : -1; } if (f.vy || f.y < f.y0) { f.y += f.vy * DT; f.vy += 42 * DT; const x = f.x + (f.dir || 0) * 1.7 * DT; if (near(x, f.x0, 1.6)) f.x = x; if (f.y >= f.y0) { f.y = f.y0; f.vy = 0; } } }
-    else if (f.kind === 'crow') { const q = f.clock / 60; f.px = f.x; f.x = f.x0 + Math.sin(q * 1.1) * 2.6; f.y = f.y0 + Math.sin(q * 2.2) * 0.7; }
+    else if (f.kind === 'crow') { const q = f.clock / 60; f.px = f.x; f.x = f.x0 + sin(q * 1.1) * 2.6; f.y = f.y0 + sin(q * 2.2) * 0.7; }
     else if (f.kind === 'icicle') { stomp = false; wide = 0.25; high = 0.9; if (!f.shake) { if (near(f.x, s.x, 1.5) && s.y > f.y && s.y < f.y + 11 && !s.out) { f.shake = 1; s.news.push({ kind: 'creak', x: f.x, y: f.y }); } } else if (f.shake < 24) f.shake++; else { f.vy = Math.min(16, f.vy + 40 * DT); f.y += f.vy * DT; if (solid(tile(s, Math.floor(f.x), Math.floor(f.y))) || f.y > s.H + 2) { f.dead = 200; s.news.push({ kind: 'shatter', x: f.x, y: f.y }); continue; } } }
     else if (f.kind === 'wave') { f.x += f.vx * DT; stomp = false; high = 0.55; wide = 0.3; if (--f.life <= 0) { f.dead = 200; continue; } }
     else if (f.kind === 'king') { king(s, f); high = 1.7; wide = 1.05; stomp = f.mode === 'stuck'; sharp = f.mode === 'dive' || f.mode === 'aim' || f.mode === 'hover'; }
@@ -104,9 +106,17 @@ function king(s, f) {
   const top = f.y0 - 5.5, rage = 3 - f.hp;
   if (f.mode === 'wait') { f.clock = 0; if (s.x > f.from) { f.mode = 'hover'; s.news.push({ kind: 'roar' }); } return; }
   if (s.x < f.from - 8) { f.mode = 'wait'; f.y = f.y0 - 7; return; }
-  if (f.mode === 'hover') { const goal = Math.max(f.from + 1, Math.min(f.to, s.x)); f.x += Math.max(-6.5 * DT, Math.min(6.5 * DT, goal - f.x)); f.y += (top + Math.sin(f.clock / 14) * 0.35 - f.y) * 0.08; if (f.clock > 105 - rage * 22) { f.mode = 'aim'; f.clock = 0; s.news.push({ kind: 'aim' }); } }
+  if (f.mode === 'hover') { const goal = Math.max(f.from + 1, Math.min(f.to, s.x)); f.x += Math.max(-6.5 * DT, Math.min(6.5 * DT, goal - f.x)); f.y += (top + sin(f.clock / 14) * 0.35 - f.y) * 0.08; if (f.clock > 105 - rage * 22) { f.mode = 'aim'; f.clock = 0; s.news.push({ kind: 'aim' }); } }
   else if (f.mode === 'aim') { f.y -= 0.8 * DT; if (f.clock > 34 - rage * 5) { f.mode = 'dive'; f.clock = 0; } }
   else if (f.mode === 'dive') { f.y += (15 + rage * 2) * DT; if (f.y >= f.y0) { f.y = f.y0; f.mode = 'stuck'; f.clock = 0; s.news.push({ kind: 'slam', x: f.x, y: f.y }); if (rage) s.fresh = [-1, 1].map((d) => ({ kind: 'wave', x: f.x + d, y: f.y0, x0: f.x, y0: f.y0, vx: d * (4.4 + rage), vy: 0, life: 120, clock: 0, dead: 0 })); } }
   else if (f.mode === 'stuck') { if (f.clock > 105) { f.mode = 'rise'; f.clock = 0; } }
   else { f.y += (top - f.y) * 0.05; if (f.clock > 50) { f.mode = 'hover'; f.clock = 0; } }
+}
+
+/** The buttons as one number, for keeping a list of what was pressed and when */
+export const bits = (go) => (go.left ? 1 : 0) + (go.right ? 2 : 0) + (go.jump ? 4 : 0) + (go.press ? 8 : 0);
+const unbits = (n) => ({ left: !!(n & 1), right: !!(n & 2), jump: !!(n & 4), press: !!(n & 8) });
+/** Plays a level again from its list of [step, buttons]. Stops at the pinwheel or after `most` steps. */
+export function again(level, moves, most, heard) {
+  const s = begin(level); let next = 0, go = {}; while (s.t < most && !s.won) { if (moves[next]?.[0] === s.t) go = unbits(moves[next++][1]); step(s, go); if (heard) for (const n of s.news) heard(n); } s.used = next; return s;
 }

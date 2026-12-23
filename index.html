@@ -12,14 +12,16 @@
   <body data-mode="title">
     <canvas id="stage" aria-label="Tailwind, a platform game"></canvas>
     <a class="home corner" href="../">← Experiments</a>
-    <div id="tools" class="corner"><button id="stop" type="button">Pause</button><button id="sound" type="button">Sound on</button></div>
+    <div id="tools" class="corner"><button id="keep" type="button">Save</button><button id="scores" type="button">Best times</button><button id="stop" type="button">Pause</button><button id="sound" type="button">Sound on</button></div>
     <div id="hud"><span id="hearts" aria-label="Hearts"></span><span id="feathers" aria-label="Golden feathers"></span><span class="count"><i></i><b id="seeds">0</b></span></div>
     <div id="banner" aria-hidden="true"></div>
     <p id="hint" role="status"></p>
     <section id="titlecard" class="card">
       <h1>Tailwind</h1>
       <p>The Crow King has stolen the island’s eight winds. Run, jump and glide on your tail to set the pinwheels turning again.</p>
+      <p id="gift" hidden></p>
       <button id="start" type="button" class="main">Start</button>
+      <small id="where" hidden></small>
       <small class="keys">Arrow keys to run. Space to jump, and hold it to glide.</small>
     </section>
     <section id="mapcard" class="card" hidden>
@@ -29,8 +31,13 @@
       <button id="next" type="button" aria-label="Next level">›</button>
       <p class="all"><i></i><span id="total"></span></p>
     </section>
-    <section id="pause" class="card" hidden><h2>Paused</h2><button id="resume" type="button" class="main">Carry on</button><button id="leave" type="button">Back to the map</button></section>
-    <section id="finish" class="card" hidden><h2 id="fname"></h2><p id="fline"></p><ul id="fstats"></ul><button id="onward" type="button" class="main">Back to the map</button></section>
+    <section id="pause" class="card" hidden><h2>Paused</h2><p>Your place is saved, so you can close the game and come back.</p><button id="resume" type="button" class="main">Carry on</button><button id="leave" type="button">Back to the map</button></section>
+    <section id="finish" class="card" hidden><h2 id="fname"></h2><p id="fline"></p><ul id="fstats"></ul><button id="onward" type="button" class="main">Back to the map</button><button id="brag" type="button" hidden>Post your time</button></section>
+    <section id="savecard" class="card" hidden aria-label="Your save">
+      <button id="close" type="button" aria-label="Close">×</button><h2>Your save</h2><p id="mine"></p>
+      <button id="now" type="button" class="main">Save now</button><p id="said" role="status"></p><p id="how"></p>
+      <details id="more"><summary>Take your save somewhere else</summary><p>Carry on using another device, or send your game to a friend.</p><div><button id="file" type="button">Save to a file</button><button id="open" type="button">Open a save file</button><button id="link" type="button">Copy a save link</button></div><input id="pick" type="file" accept=".json,application/json" hidden /></details>
+    </section>
     <div id="pads"><button id="left" type="button" tabindex="-1" aria-label="Left"><svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7" /></svg></button><button id="right" type="button" tabindex="-1" aria-label="Right"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" /></svg></button><button id="jump" type="button" tabindex="-1">Jump</button></div>
     <script type="module" src="./main.js"></script>
   </body>
