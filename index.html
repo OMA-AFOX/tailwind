@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Tailwind</title>
+    <meta name="description" content="A platform game about a fox who glides on her tail. Eight levels, one island, and a Crow King who stole the wind." />
+    <meta name="theme-color" content="#2a9dba" />
+    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body data-mode="title">
+    <canvas id="stage" aria-label="Tailwind, a platform game"></canvas>
+    <a class="home corner" href="../">← Experiments</a>
+    <div id="tools" class="corner"><button id="stop" type="button">Pause</button><button id="sound" type="button">Sound on</button></div>
+    <div id="hud"><span id="hearts" aria-label="Hearts"></span><span id="feathers" aria-label="Golden feathers"></span><span class="count"><i></i><b id="seeds">0</b></span></div>
+    <div id="banner" aria-hidden="true"></div>
+    <p id="hint" role="status"></p>
+    <section id="titlecard" class="card">
+      <h1>Tailwind</h1>
+      <p>The Crow King has stolen the island’s eight winds. Run, jump and glide on your tail to set the pinwheels turning again.</p>
+      <button id="start" type="button" class="main">Start</button>
+      <small class="keys">Arrow keys to run. Space to jump, and hold it to glide.</small>
+    </section>
+    <section id="mapcard" class="card" hidden>
+      <button id="prev" type="button" aria-label="Previous level">‹</button>
+      <div><small id="number"></small><h2 id="name"></h2><span id="found"></span><small id="time"></small></div>
+      <button id="play" type="button" class="main">Play</button>
+      <button id="next" type="button" aria-label="Next level">›</button>
+      <p class="all"><i></i><span id="total"></span></p>
+    </section>
+    <section id="pause" class="card" hidden><h2>Paused</h2><button id="resume" type="button" class="main">Carry on</button><button id="leave" type="button">Back to the map</button></section>
+    <section id="finish" class="card" hidden><h2 id="fname"></h2><p id="fline"></p><ul id="fstats"></ul><button id="onward" type="button" class="main">Back to the map</button></section>
+    <div id="pads"><button id="left" type="button" tabindex="-1" aria-label="Left"><svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7" /></svg></button><button id="right" type="button" tabindex="-1" aria-label="Right"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" /></svg></button><button id="jump" type="button" tabindex="-1">Jump</button></div>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>
