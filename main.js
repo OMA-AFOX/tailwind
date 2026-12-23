@@ -11,7 +11,7 @@ const $ = (id) => document.getElementById(id), stage = $('stage'), g = stage.get
 let save = { done: 0, at: 0, feathers: Array(8).fill(0), best: Array(8).fill(0) }; try { save = { ...save, ...JSON.parse(localStorage.getItem(KEY)) }; } catch { /* first visit */ }
 const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { /* private mode */ } };
 let mode = 'title', w = 1, h = 1, dpr = 1, ts = 40, time = 0, first = true;
-const go = { left: false, right: false, jump: false };
+const go = { left: false, right: false, jump: false, press: false };
 
 // ---- the map ----
 let at = Math.min(7, save.at), goal = at, facing = 1; const open = () => Math.min(7, save.done);
@@ -24,7 +24,7 @@ function show(name) { document.body.dataset.mode = name; for (const id of ['titl
 // ---- a level ----
 let s = null, land = null, sky = null, level = 0, cam = { x: 0, y: 0, ahead: 0, shake: 0 }, bits = [], look = {}, was = {}, acc = 0, curtain = null, told = null, motes = [], bumps = [], pops = [];
 function startLevel(i) {
-  level = i; s = begin(LEVELS[i]); fit(); land = terrain(LEVELS[i], ts * dpr); sky = backdrop(LEVELS[i].theme, stage.width, stage.height); resizeStamps(ts * dpr); slow = 0; bits = []; bumps = []; pops = []; told = null; acc = 0; look = { run: 0, stride: 0, glide: 0, squash: 0, spin: 0.5, speed: 0, checks: new Set(), press: new Map(), time: 0 }; was = { x: s.x, y: s.y };
+  level = i; s = begin(LEVELS[i]); fit(); land = terrain(LEVELS[i], ts * dpr); sky = backdrop(LEVELS[i].theme, stage.width, stage.height); resizeStamps(ts * dpr); slow = 0; bits = []; bumps = []; pops = []; told = null; acc = 0; go.press = false; look = { wag: 0, flow: 0, run: 0, stride: 0, glide: 0, squash: 0, spin: 0.5, speed: 0, checks: new Set(), press: new Map(), time: 0 }; was = { x: s.x, y: s.y };
   cam = { x: s.x - w / ts / 2, y: 0, ahead: 0, shake: 0 }; aimCamera(1); was = { x: s.x, y: s.y, cx: cam.x, cy: cam.y }; const kinds = { puff: 26, leaf: 26, glow: 34, spray: 16, snow: 70, streak: 26, ember: 34 }, kind = THEMES[LEVELS[i].theme].motes; motes = Array.from({ length: kinds[kind] }, () => ({ x: Math.random(), y: Math.random(), z: 0.4 + Math.random() * 0.9, p: Math.random() * 7 })); mode = 'level'; show('level'); hud(); sound.music(LEVELS[i].theme); $('banner').innerHTML = `<small>Level ${i + 1}</small>${LEVELS[i].name}`; $('banner').className = ''; void $('banner').offsetWidth; $('banner').className = 'on';
 }
 /** Closes a circle of dark around the fox, does something, then opens it again */
@@ -90,7 +90,7 @@ function mote(t, cx, cy, cols, rows, dt) { const kind = t.motes; for (const m of
 function frame(now) {
   const gap = now - (frame.last || now), dt = Math.min(0.05, gap / 1000); frame.last = now; pace(gap); time += dt; requestAnimationFrame(frame); g.setTransform(1, 0, 0, 1, 0, 0);
   if (s) {
-    if (mode === 'level' || mode === 'finish') { for (acc = Math.min(acc + dt, 0.1); acc >= DT; acc -= DT) { was = { x: s.x, y: s.y, cx: cam.x, cy: cam.y }; for (const f of s.foes) { f.ox = f.x; f.oy = f.y; } step(s, window.__tailwind.auto ? window.__tailwind.auto[s.t] || {} : curtain ? {} : go); for (const n of s.news) happen(n); const v = Math.min(1, Math.abs(s.vx) / MOVE.speed); look.run += (v - look.run) * 0.25; look.stride += Math.abs(s.vx) * DT * 2.9; look.glide += ((s.gliding ? 1 : 0) - look.glide) * 0.22; look.squash *= 0.84; look.speed += ((s.won ? 13 : 0) - look.speed) * 0.03; look.spin += look.speed * DT; if (s.won === 40 || s.won > 40 && s.ground && s.won % 50 === 0 && s.won < 160) look.squash = -0.2; for (const b of bumps) b.t += DT; cam.shake = Math.max(0, cam.shake - DT * 0.9); aimCamera(0.13); if (s.gliding && s.t % 5 === 0) burst(1, s.x - s.face * 0.7, s.y - 1.1, { c: '#ffffffa0', v: 0.6, vx: -s.vx * 0.2, g: 0, life: 0.5, r: 0.06 }); }
+    if (mode === 'level' || mode === 'finish') { for (acc = Math.min(acc + dt, 0.1); acc >= DT; acc -= DT) { was = { x: s.x, y: s.y, cx: cam.x, cy: cam.y }; for (const f of s.foes) { f.ox = f.x; f.oy = f.y; } step(s, window.__tailwind.auto ? window.__tailwind.auto[s.t] || {} : curtain ? {} : go); go.press = false; for (const n of s.news) happen(n); const v = Math.min(1, Math.abs(s.vx) / MOVE.speed); look.run += (v - look.run) * 0.25; look.wag += (3 + look.run * 8) * DT; look.flow += ((s.ground ? 0 : s.vy) - look.flow) * 0.3; look.stride += Math.abs(s.vx) * DT * 2.9; look.glide += ((s.gliding ? 1 : 0) - look.glide) * 0.22; look.squash *= 0.84; look.speed += ((s.won ? 13 : 0) - look.speed) * 0.03; look.spin += look.speed * DT; if (s.won === 40 || s.won > 40 && s.ground && s.won % 50 === 0 && s.won < 160) look.squash = -0.2; for (const b of bumps) b.t += DT; cam.shake = Math.max(0, cam.shake - DT * 0.9); aimCamera(0.13); if (s.gliding && s.t % 5 === 0) burst(1, s.x - s.face * 0.7, s.y - 1.1, { c: '#ffffffa0', v: 0.6, vx: -s.vx * 0.2, g: 0, life: 0.5, r: 0.06 }); }
       const near = LEVELS[level].signs.find((q) => s.x > q.x - 5 && s.x < q.x + 5 && Math.abs(s.y - q.y) < 8); if (near !== told) { told = near; $('hint').textContent = near?.text || $('hint').textContent; $('hint').classList.toggle('on', !!near); } }
     drawLevel(mode === 'pause' ? 0 : dt, mode === 'pause' ? 1 : acc / DT);
   } else {
@@ -107,13 +107,22 @@ $('sound').addEventListener('click', (e) => { sound.wake(); sound.mute(!sound.is
 const KEYS = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', Space: 'jump', ArrowUp: 'jump', KeyW: 'jump', KeyZ: 'jump', KeyX: 'jump' };
 addEventListener('keydown', (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey) return; const b = KEYS[e.code]; document.body.classList.remove('touch');
-  if (mode === 'level') { if (b) { go[b] = true; e.preventDefault(); } if ((e.code === 'Escape' || e.code === 'KeyP') && !e.repeat) pause(true); return; } if (e.repeat) return; if (mode === 'pause' && (e.code === 'Escape' || e.code === 'KeyP')) pause(false);
+  if (mode === 'level') { if (b) { if (b === 'jump' && !e.repeat) go.press = true; go[b] = true; e.preventDefault(); } if ((e.code === 'Escape' || e.code === 'KeyP') && !e.repeat) pause(true); return; } if (e.repeat) return; if (mode === 'pause' && (e.code === 'Escape' || e.code === 'KeyP')) pause(false);
   if (mode === 'map') { const d = { ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0], ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1] }[e.code]; if (d) { e.preventDefault(); if (Math.abs(goal - at) > 0.3) return; const [x, y] = STOPS[goal], best = [goal - 1, goal + 1].filter((i) => i >= 0 && i <= open()).map((i) => { const X = STOPS[i][0] - x, Y = STOPS[i][1] - y; return [(X * d[0] + Y * d[1]) / Math.hypot(X, Y), i]; }).sort((p, q) => q[0] - p[0])[0]; if (best && best[0] > 0.12) walk(best[1]); } if (e.code === 'Space' || e.code === 'Enter') { if (e.target.closest?.('button')?.id !== 'play') { e.preventDefault(); enter(); } } }
 });
-addEventListener('keyup', (e) => { const b = KEYS[e.code]; if (b) go[b] = false; }); addEventListener('blur', () => { go.left = go.right = go.jump = false; pause(true); });
+addEventListener('keyup', (e) => { const b = KEYS[e.code]; if (b) go[b] = false; }); addEventListener('blur', () => { letGo(); pause(true); });
 stage.addEventListener('pointerdown', (e) => { if (mode !== 'map') return; const [x, y] = map.toMap(e.clientX, e.clientY), i = STOPS.findIndex(([a, b]) => Math.hypot(a - x, b - 20 - y) < 65); if (i === goal && Math.abs(at - goal) < 0.02) enter(); else if (i >= 0) walk(i); });
-const held = new Map(), pads = [$('left'), $('right'), $('jump')], press = () => { for (const p of pads) { const on = [...held.values()].includes(p); go[p.id] = on; p.classList.toggle('on', on); } };
-const under = (e) => pads.find((p) => { const r = p.getBoundingClientRect(), m = 14; return e.clientX > r.left - m && e.clientX < r.right + m && e.clientY > r.top - m && e.clientY < r.bottom + m; });
-addEventListener('pointerdown', (e) => { if (e.pointerType !== 'touch') return; document.body.classList.add('touch'); if (mode !== 'level') return; const p = under(e); if (p) { held.set(e.pointerId, p); press(); } }); addEventListener('pointermove', (e) => { if (!held.has(e.pointerId)) return; const p = under(e); if (p && p !== held.get(e.pointerId)) { held.set(e.pointerId, p); press(); } }); for (const n of ['pointerup', 'pointercancel']) addEventListener(n, (e) => { if (held.delete(e.pointerId)) press(); }); document.addEventListener('contextmenu', (e) => { if (e.target.closest('canvas, #pads')) e.preventDefault(); });
+const pads = [$('left'), $('right'), $('jump')], middle = (p) => { const r = p.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r.width / 2]; };
+/** Which button a finger means. Thumbs wander, so the whole lower right is jump and the lower left is whichever arrow is nearer. */
+function under(x, y) { if (y < innerHeight * 0.4) return null; const [jx, , jr] = middle(pads[2]), [rx, , rr] = middle(pads[1]), [lx] = middle(pads[0]); if (x > Math.max(jx - jr - 40, innerWidth * 0.5)) return pads[2]; return x < Math.max(rx + rr + 40, innerWidth * 0.3) ? pads[x < (lx + rx) / 2 ? 0 : 1] : null; }
+// The list of fingers on the screen is read afresh every time, so a lift the phone never reported can't leave a button stuck down
+let fingers = [];
+function touched(e) {
+  if (e.type === 'touchstart') document.body.classList.add('touch'); if (mode !== 'level') { if (fingers.length) letGo(); return; }
+  if (e.target.closest?.('.corner, .card')) return; if (e.cancelable) e.preventDefault(); fingers = [...e.touches].map((f) => under(f.clientX, f.clientY));
+  if (e.type === 'touchstart' && [...e.changedTouches].some((f) => under(f.clientX, f.clientY) === pads[2])) go.press = true; press();
+}
+const press = () => { for (const p of pads) { const on = fingers.includes(p); go[p.id] = on; p.classList.toggle('on', on); } }, letGo = () => { fingers = []; go.press = false; press(); };
+for (const n of ['touchstart', 'touchmove', 'touchend', 'touchcancel']) document.addEventListener(n, touched, { passive: false }); document.addEventListener('contextmenu', (e) => { if (e.target.closest('canvas, #pads')) e.preventDefault(); });
 if (matchMedia('(pointer: coarse)').matches) document.body.classList.add('touch'); addEventListener('resize', resize); resize(); show('title'); requestAnimationFrame(frame);
 window.__tailwind = { get s() { return s; }, get mode() { return mode; }, startLevel, go, get save() { return save; }, set save(v) { save = v; }, toMap, set at(v) { at = goal = v; } };

@@ -28,7 +28,7 @@ function comeBack(s) {
   for (const k of s.crumble) s.grid[k.at] = T.crumble; s.crumble = []; if (again) { s.hearts = 3; s.foes = s.level.foes.map(wakeFoe); } s.news.push({ kind: 'back', again });
 }
 
-/** One step. `go` is { left, right, jump } */
+/** One step. `go` is { left, right, jump, press }. `press` is a new push of the jump button, which counts even if it was let go again before this step. */
 export function step(s, go) {
   s.news = []; s.t++; place(s); const M = MOVE;
   if (s.out) { if (++s.out > 50) comeBack(s); foes(s); return; }
@@ -42,7 +42,7 @@ export function step(s, go) {
   const rate = want && (go.left || go.right) ? (s.ground ? (ice ? M.iceGo : M.ground) : M.air) : s.ground ? (ice ? M.iceStop : M.stop) : M.air * 0.8;
   s.vx += Math.max(-rate * DT, Math.min(rate * DT, want - s.vx)); if (go.right !== go.left) s.face = go.right ? 1 : go.left ? -1 : s.face;
   // jumping and gliding
-  if (go.jump && !s.held) s.buffer = M.buffer; else if (s.buffer) s.buffer--;
+  if (go.press || (go.jump && !s.held)) s.buffer = M.buffer; else if (s.buffer) s.buffer--;
   s.coyote = s.ground ? M.coyote : Math.max(0, s.coyote - 1);
   if (s.buffer && s.coyote) { s.vy = -M.jump; s.ground = false; s.ride = -1; s.buffer = s.coyote = 0; s.rising = true; s.news.push({ kind: 'jump', x: s.x, y: s.y }); }
   s.held = !!go.jump; if (s.vy >= 0 || !go.jump) s.rising = false;
