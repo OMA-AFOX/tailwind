@@ -1,16 +1,17 @@
 // Keeping your place. Progress is written to this browser after every change, with a cookie as a second copy.
 // Two saves are always added together, never swapped, so opening an old one can't lose anything.
 const KEY = 'tailwind', LEVELS = 8, whole = (v, most) => (Number.isInteger(v) && v >= 0 && v <= most ? v : 0);
-export const fresh = () => ({ done: 0, at: 0, feathers: Array(LEVELS).fill(0), best: Array(LEVELS).fill(0), run: null });
+export const fresh = () => ({ done: 0, at: 0, feathers: Array(LEVELS).fill(0), best: Array(LEVELS).fill(0), run: null, seen: 0, plain: false });
 /** Makes sure whatever was read is a real save, whoever wrote it */
 export function tidy(v) {
   const s = fresh(); if (!v || typeof v !== 'object') return s; s.done = whole(v.done, LEVELS); s.at = Math.min(whole(v.at, 7), s.done, 7);
   for (let i = 0; i < LEVELS; i++) { s.feathers[i] = whole(v.feathers?.[i], 7); const b = Number(v.best?.[i]); s.best[i] = b > 0 && b < 36000 ? b : 0; }
+  s.seen = whole(v.seen, 3); s.plain = v.plain === true; // endings already watched, and the golden tail switched off
   const r = v.run; if (r && Number.isInteger(r.level) && r.level >= 0 && r.level <= Math.min(7, s.done) && whole(r.steps, 216000) && Array.isArray(r.moves) && r.moves.length < 60000 && r.moves.every((m) => Array.isArray(m) && m.length === 2 && m.every((n) => Number.isInteger(n) && n >= 0))) s.run = { level: r.level, steps: r.steps, version: r.version, moves: r.moves };
   return s;
 }
-export function add(a, b) { const s = fresh(); s.done = Math.max(a.done, b.done); s.at = b.done > a.done ? b.at : a.at; for (let i = 0; i < LEVELS; i++) { s.feathers[i] = a.feathers[i] | b.feathers[i]; s.best[i] = Math.min(a.best[i] || 1e9, b.best[i] || 1e9) % 1e9; } s.run = a.run ?? b.run; return s; }
-const same = (a, b) => JSON.stringify({ ...a, at: 0, run: 0 }) === JSON.stringify({ ...b, at: 0, run: 0 });
+export function add(a, b) { const s = fresh(); s.done = Math.max(a.done, b.done); s.at = b.done > a.done ? b.at : a.at; for (let i = 0; i < LEVELS; i++) { s.feathers[i] = a.feathers[i] | b.feathers[i]; s.best[i] = Math.min(a.best[i] || 1e9, b.best[i] || 1e9) % 1e9; } s.run = a.run ?? b.run; s.seen = a.seen; s.plain = a.plain; return s; }
+const same = (a, b) => ['done', 'feathers', 'best'].every((k) => String(a[k]) === String(b[k]));
 
 // A save squeezed into a short code, for the cookie and for links. It leaves out a level you're halfway through.
 const sum = (t) => [...t].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 46655, 7).toString(36);
