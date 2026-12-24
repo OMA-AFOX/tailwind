@@ -195,7 +195,7 @@ const STYLES = {
   },
   // World 5: he drives a stamping machine. It overheats, and then you can reach him on top
   machine(s, f) {
-    const rage = f.hp0 - f.hp, n = s.level.beat; if (f.mode === 'wait') { f.high = 3.9; f.wide = 1.5; f.clock = 0; f.y = f.y0; if (s.x > f.from) { turnTo(f, 'march'); f.n = 0; f.step = 0; s.news.push({ kind: 'roar', style: f.style }); } return; }
+    const rage = f.hp0 - f.hp, n = s.level.beat; if (f.mode === 'wait') { f.high = 3.9; f.wide = 1.5; f.clock = 0; f.y = f.y0; if (s.x > f.from) { turnTo(f, 'march'); f.n = 0; f.step = 0; f.dir = -1; s.news.push({ kind: 'roar', style: f.style }); } return; }
     if (s.x < f.from - 8) { f.mode = 'wait'; return; } f.high = f.mode === 'stuck' ? Math.max(1.9, f.high - 6 * DT) : Math.min(3.9, f.high + 4 * DT);
     if (f.mode === 'march') { const q = s.t % (n * 2); if (q === 0) { f.dir = s.x > f.x ? 1 : -1; f.n++; } if (q < 16) { f.x = clamp(f.x + f.dir * (4.6 + rage * 1.3) * DT, f.from + 2, f.to); f.step = q / 16; } if (q === 16) { f.step = 0; s.news.push({ kind: 'clank', x: f.x, y: f.y }); if (f.n % 3 === 0) s.fresh = [-1, 1].map((d) => ({ ...wave(f, d, 4.6 + rage), x: f.x + d * 1.6 })); } if (f.n % 3 === 1 && q === n) { s.fresh = [dart(s, { x: f.x, y: f.y - 3 }, 6 + rage)]; s.news.push({ kind: 'throw' }); } if (f.n >= 8 && q === 17) { turnTo(f, 'stuck'); s.news.push({ kind: 'steam', x: f.x, y: f.y - 3 }); } }
     else if (f.mode === 'stuck') { if (f.clock > 200) { turnTo(f, 'march'); f.n = 0; } }

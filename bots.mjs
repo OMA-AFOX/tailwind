@@ -6,9 +6,9 @@ import { LEVELS } from './levels.js';
 import { calm as empty, moves, solve, tries } from './solve.mjs';
 const MOVES = [{ right: 1 }, { right: 1, jump: 1 }, { jump: 1 }, {}, { left: 1 }, { left: 1, jump: 1 }], dice = (seed) => () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296;
 /** Tries `tries` made-up plans from here and returns the best. Plans are lists of [move, frames] */
-function plan(s, score, roll, tries, ahead, keep) {
+function plan(s, score, roll, tries, ahead, keep, hints = []) {
   let best = null, top = -Infinity; for (let n = 0; n < tries; n++) {
-    let p; if (!n && keep?.length) p = keep; else { p = []; let left = ahead; while (left > 0) { const k = 5 + Math.floor(roll() * 38); p.push([Math.floor(roll() * 6), k]); left -= k; } }
+    let p; if (!n && keep?.length) p = keep; else if (n && n <= hints.length) p = hints[n - 1]; else { p = []; let left = ahead; const hold = roll() < 0.25; while (left > 0) { const k = 5 + Math.floor(roll() * 38); p.push([hold ? [1, 1, 1, 2, 5][Math.floor(roll() * 5)] : Math.floor(roll() * 6), k]); left -= k; } } // people often hold jump and just steer
     const c = copy(s); let t = 0, sum = 0; outer: for (const [m, k] of p) for (let i = 0; i < k; i++) { step(c, MOVES[m]); sum = score(c, t, sum); if (++t >= ahead || c.won) break outer; }
     const v = score(c, -1, sum); if (v > top) { top = v; best = p; }
   } return best;
@@ -20,20 +20,21 @@ export function duel(level, which = 0, { seed = 5, plans = 50, slip = 0, most = 
   while (!K().dead && s.t - start < most * 60) {
     const now = s.hearts, hp = K().hp, score = (c, t, sum) => {
       if (t >= 0) { for (const n of c.news) { if (n.kind === 'hurt') sum -= 130; if (n.kind === 'fall') sum -= 200; if (n.kind === 'king') sum += 420 - t; } return sum; }
-      const k = c.foes[at]; if (k.mode === 'wait') sum += (c.x - k.from) * 3; const want = k.spots ? k.x : k.mode === 'stuck' ? k.x : (k.from + k.to) / 2; sum -= Math.abs(c.x - want) * (k.mode === 'stuck' || k.spots ? 4 : 0.4); if (k.style === 'dark' && k.mode !== 'stuck' && !c.dim) { let d = 99; for (const l of level.lamps || []) d = Math.min(d, Math.abs(l[0] - c.x) + Math.abs(l[1] - c.y)); sum -= d * 6; } return sum;
+      const k = c.foes[at]; if (k.mode === 'wait') sum += (c.x - k.from) * 3; const want = k.spots ? k.x : k.mode === 'stuck' ? k.x : (k.from + k.to) / 2; if (k.style === 'machine' && k.mode !== 'stuck') sum -= Math.max(0, 6 - Math.abs(c.x - k.x)) * 12; else sum -= Math.abs(c.x - want) * (k.mode === 'stuck' || k.spots ? 4 : 0.4); if (k.style === 'dark' && k.mode !== 'stuck' && !c.dim) { let d = 99; for (const l of level.lamps || []) d = Math.min(d, Math.abs(l[0] - c.x) + Math.abs(l[1] - c.y)); sum -= d * 6; } return sum;
     };
     p = plan(s, score, roll, plans, 95, p); const go = []; for (const [m, k] of p) for (let i = 0; i < k; i++) go.push(m); const late = Math.round(slip * roll() * 8), run = 14; for (let i = 0; i < run && !K().dead; i++) { step(s, i < late ? MOVES[p.last ?? 3] : MOVES[go[i] ?? 3]); for (const n of s.news) { if (n.kind === 'hurt') hits++; if (n.kind === 'fall') falls++; } } let left = run; p = p.map(([m, k]) => { const cut = Math.min(k, left); left -= cut; return [m, k - cut]; }).filter((q) => q[1] > 0); p.last = go[run - 1];
   }
   return { won: !!K().dead, hits, falls, time: +((s.t - start) / 60).toFixed(1) };
 }
 /** Follows a route the solver found, as a person who knows roughly where to go but whose thumbs aren't perfect */
-export function play(level, { seed = 3, slip = 1, plans = 36, ahead = level.thin || level.chase ? 125 : 88, target = null, most = 360 } = {}) {
+export function play(level, { seed = 3, slip = 1, plans = 36, ahead = 110, target = null, most = 360 } = {}) {
   const calm = empty(level), r = tries((k) => solve(calm, target, 200000, seed * 31 + k), 6); if (!r.ok) return null;
-  const route = []; { const g = begin(calm); let n = 0; for (const m of moves(r)) { step(g, m); if (n++ % 6 === 0 && !g.out) route.push([g.x, g.y]); } }
+  const route = [], keys = moves(r).map((m) => MOVES.findIndex((q) => !!q.left === !!m.left && !!q.right === !!m.right && !!q.jump === !!m.jump)); { const g = begin(calm); let n = 0; for (const m of moves(r)) { step(g, m); if (n++ % 6 === 0 && !g.out) route.push([g.x, g.y]); } }
   const s = begin(calm), roll = dice(seed); let done = 0, falls = 0, hurts = 0, p = null, stuck = 0; const where = (c, from, most = 26) => { let b = from, bd = 1e9; for (let i = Math.max(0, from - 30); i < Math.min(route.length, from + most); i++) { const d = Math.abs(route[i][0] - c.x) + Math.abs(route[i][1] - c.y) * 0.8 - i * 0.03; if (d < bd) { bd = d; b = i; } } return b; }, spots = [];
   while (!s.won && s.t < most * 60) {
     const base = done, score = (c, t, sum) => { if (t >= 0) { for (const n of c.news) { if (n.kind === 'hurt') sum -= 60; if (n.kind === 'fall') sum -= 110; } return sum; } if (c.won) return sum + 500; const i = where(c, base, 40); return sum + (i - base) * 3 - (Math.abs(route[i][0] - c.x) + Math.abs(route[i][1] - c.y)) * 1.5 + (c.ground ? 4 : 0) + roll() * 2; };
-    p = plan(s, score, roll, plans, ahead, p); const go = []; for (const [m, k] of p) for (let i = 0; i < k; i++) go.push(m); const late = roll() < 0.5 * slip ? Math.floor(roll() * 7) : 0, run = 16; let last = play.last ?? 3; for (let i = 0; i < run && !s.won; i++) { const m = i < late ? last : go[i] ?? 3; step(s, MOVES[m]); play.last = m; for (const n of s.news) { if (n.kind === 'fall') { falls++; spots.push(Math.round(s.x)); } if (n.kind === 'hurt') hurts++; if (n.kind === 'back') { p = null; done = 0; let bd = 1e9; route.forEach((q, i) => { const d = Math.abs(q[0] - s.x) + Math.abs(q[1] - s.y); if (d < bd) { bd = d; done = i; } }); } } }
+    const hints = Array.from({ length: 14 }, (_, n) => { const from = Math.max(0, done * 6 + Math.round((roll() - 0.5) * (n < 7 ? 14 : 60))), p = roll() < 0.4 ? [[3, Math.floor(roll() * 50)]] : []; for (let i = from; i < Math.min(keys.length, from + ahead); i++) { const q = p.at(-1); if (q && q[0] === keys[i]) q[1]++; else p.push([keys[i], 1]); } return p.length ? p : [[1, ahead]]; }); // the way they remember going, sooner or later, or after a wait
+    p = plan(s, score, roll, plans, ahead, p, hints); const go = []; for (const [m, k] of p) for (let i = 0; i < k; i++) go.push(m); const late = roll() < 0.5 * slip ? Math.floor(roll() * 7) : 0, run = 16; let last = play.last ?? 3; for (let i = 0; i < run && !s.won; i++) { const m = i < late ? last : go[i] ?? 3; step(s, MOVES[m]); play.last = m; for (const n of s.news) { if (n.kind === 'fall') { falls++; spots.push(Math.round(s.x)); } if (n.kind === 'hurt') hurts++; if (n.kind === 'back') { p = null; done = 0; let bd = 1e9; route.forEach((q, i) => { const d = Math.abs(q[0] - s.x) + Math.abs(q[1] - s.y); if (d < bd) { bd = d; done = i; } }); } } }
     if (p) { let left = run; p = p.map(([m, k]) => { const cut = Math.min(k, left); left -= cut; return [m, k - cut]; }).filter((q) => q[1] > 0); } const now = where(s, done, 40); stuck = now > done ? 0 : stuck + 1; done = now; if (stuck > 60) { p = null; stuck = 0; }
   }
   play.last = 3; return { won: !!s.won, falls, hurts, time: Math.round(s.t / 60), spots, x: Math.round(s.x), y: Math.round(s.y) };
