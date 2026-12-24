@@ -53,6 +53,7 @@ const poly = (g, ...p) => { g.beginPath(); for (let i = 0; i < p.length; i += 2)
 function layer([kind, colour, , base, bump], theme, W, H, seed) {
   const c = canvas(W, H), g = c.getContext('2d'), roll = dice(seed), a = roll() * 6, b = roll() * 6, sky = THEMES[theme].sky, u = H / 100, top = (x) => H * (base - bump * (0.5 * Math.sin((x / W) * 6.283 * 2 + a) + 0.3 * Math.sin((x / W) * 6.283 * 5 + b) + 0.2 * Math.sin((x / W) * 6.283 * 9 + a * 2)));
   const fade = g.createLinearGradient(0, H * (base - bump - 0.12), 0, H); fade.addColorStop(0, colour); fade.addColorStop(1, mix(colour, sky[2], 0.42)); g.fillStyle = fade; g.strokeStyle = colour;
+  c.solid = kind === 'aurora' || kind === 'skyisles' ? Infinity : Math.ceil(H * (base + bump)) + 2; // nothing shows through from this row down
   const each = (n, draw) => { for (let i = 0; i < n; i++) { const x = ((i + roll() * 0.7) / n) * W, s = 0.7 + roll() * 0.7, q = roll(); for (const d of [-W, 0, W]) if (x + d > -40 * u && x + d < W + 40 * u) { g.save(); g.translate(x + d, top(x)); draw(s, q, i); g.restore(); } } };
   if (kind === 'clouds') { for (let i = 0; i < 46; i++) { const x = roll() * W, y = H * (base + (roll() - 0.3) * bump * 2), r = u * (6 + roll() * 9); for (const d of [-W, 0, W]) blob(g, x + d, y + r * 0.4, r, 0.75); } g.fillRect(0, H * (base + bump), W, H); return c; }
   if (kind === 'crystal') {
@@ -87,7 +88,16 @@ export function backdrop(theme, w, h) {
   const t = THEMES[theme], sky = canvas(w, h), g = sky.getContext('2d'), f = g.createLinearGradient(0, 0, 0, h * 0.92); f.addColorStop(0, t.sky[0]); f.addColorStop(0.55, t.sky[1]); f.addColorStop(1, t.sky[2]); g.fillStyle = f; g.fillRect(0, 0, w, h);
   if (t.sun) { const [col, x, y, r] = t.sun, R = r * h, X = x * w, Y = y * h, halo = g.createRadialGradient(X, Y, R * 0.8, X, Y, R * 5); halo.addColorStop(0, col + '8c'); halo.addColorStop(1, col + '00'); g.fillStyle = halo; g.fillRect(0, 0, w, h); g.fillStyle = col; blob(g, X, Y, R); }
   const W = Math.round(Math.max(w * 1.25, h * 2)), layers = t.far.map((d, i) => ({ c: layer(d, theme, W, h, 31 + i * 17), top: d[0] === 'crystal' ? 0 : Math.max(0, Math.floor(h * (d[3] - d[4] - { hills: 0.02, clouds: 0.14, peaks: 0.5, trees: 0.24, orchard: 0.24, mills: 0.42, pines: 0.24, islands: 0.12, masts: 0.3, towers: 0.6, dunes: 0.03, coral: 0.3, ruins: 0.5, castle: 0.66, mesas: 0.42, shards: 0.5, forest: 1, roots: 1, chimneys: 0.75, gears: 0.32, tangle: 0.6, aurora: 1, skyisles: 1 }[d[0]]))), par: d[2], none: d[0] === 'aurora' || d[0] === 'skyisles', low: mix(d[1], t.sky[2], d[0] === 'masts' || d[0] === 'islands' ? 0.2 : 0.42) }));
-  return (ctx, camX, camY, ts) => { ctx.drawImage(sky, 0, 0); for (const l of layers) { const x = -((((camX * ts * l.par) % W) + W) % W), y = -camY * ts * l.par * 0.25; const X = Math.round(x), show = (from, at) => { const wide = Math.min(W - from, w - at); if (wide > 0) ctx.drawImage(l.c, from, l.top, wide, h - l.top, at, y + l.top, wide, h - l.top); }; show(-X, 0); if (X + W < w) show(0, X + W); if (y < 0 && !l.none) { ctx.fillStyle = l.low; ctx.fillRect(0, Math.floor(y + h) - 1, w, -y + 3); } } };
+  // Each layer stops where a nearer one hides it, and lands on whole pixels: painting the full screen four times over is what slows big sharp screens down
+  return (ctx, camX, camY, ts) => {
+    let end = h; for (let i = layers.length - 1; i >= 0; i--) { const l = layers[i]; l.y = Math.round(-camY * ts * l.par * 0.25); l.end = end; end = Math.min(end, l.y + l.c.solid); }
+    if (end > 0) ctx.drawImage(sky, 0, 0, w, end, 0, 0, w, end);
+    for (const l of layers) {
+      const X = Math.round(-((((camX * ts * l.par) % W) + W) % W)), from = Math.max(l.top, -l.y), tall = Math.min(h, l.end - l.y) - from, show = (x, at) => { const wide = Math.min(W - x, w - at); if (wide > 0) ctx.drawImage(l.c, x, from, wide, tall, at, l.y + from, wide, tall); };
+      if (tall > 0) { show(-X, 0); if (X + W < w) show(0, X + W); }
+      if (l.y < 0 && !l.none && l.end > h + l.y - 1) { ctx.fillStyle = l.low; ctx.fillRect(0, h + l.y - 1, w, l.end - (h + l.y - 1)); }
+    }
+  };
 }
 
 /** The ground, painted in strips as they come into view */
