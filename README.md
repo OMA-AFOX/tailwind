@@ -1,30 +1,33 @@
 # Tailwind
 
-A platform game about a fox who glides on her tail. The Crow King has stolen the island's eight winds. Finish each level to set its pinwheel turning again.
+A platform game about a fox who glides on her tail. The Crow King has stolen the winds. Chase him through seven worlds and 56 levels, and set every pinwheel turning again.
 
 **Play it:** https://afox.im/experiments/tailwind/
 
 ## How to play
 
-Arrow keys or A and D to run. Space to jump, and hold it in the air to glide. On a phone there are buttons on the screen. Each level hides three golden feathers. Find all 24 and the fox's tail turns to gold.
+Arrow keys or A and D to run. Space to jump, and hold it in the air to glide. On a phone there are buttons on the screen. Each level hides three golden feathers. Find all 24 in a world and you win something to wear.
 
 ## Files
 
 HTML, CSS and JavaScript. There is nothing to install or build.
 
 - `game.js`: the rules. How the fox runs and jumps is set by `MOVE` at the top.
-- `levels.js`: the eight levels, built left to right from short pieces. The key is at the top.
-- `world.js`: skies, scenery and ground, with a palette for each level in `THEMES`.
-- `sprites.js`: the fox, creatures and objects.
-- `map.js`: the island, the feather stone, and the jetty that leads to the next world.
-- `ending.js`: what you see after beating the Crow King, and again after finding all 24 feathers.
+- `build.js`: how a level is written, with the key at the top. `worlds/` holds the levels, eight to a file, and `levels.js` puts them in order.
+- `story.js`: the names, words and rewards of each world.
+- `world.js`: skies, scenery and ground, with a palette for each setting in `THEMES`.
+- `sprites.js`: the fox, World 1's creatures, and objects. `creatures.js` has everyone from World 2 onwards.
+- `effects.js`: the sea, cloud shadows, lantern light, dust, lightning and the storm.
+- `map.js`: World 1's island, and drawing the maps. `isles.js` paints the other six.
+- `ending.js`: what you see after beating the Crow King in a world, and again after finding its 24 feathers.
 - `save.js`: keeping your place: in the browser, as a file or as a link. A level you're halfway through is kept as the list of buttons pressed, and played again to get back to the same spot.
-- `scores.js`: the best times button. It's kept in the site's repo, which also holds copies of `game.js` and `levels.js` to check times with, so change them together, and raise `VERSION` in `game.js`.
+- `scores.js`: the best times button. It's kept in the site's repo, which also holds copies of the rules and levels to check times with, so change them together, and raise `VERSION` in `game.js` if an old run would turn out differently.
 - `sound.js`: sound effects, and playing the music.
-- `soundtrack/`: the album page. `score.py` holds all ten tunes, each in its own style, `make.py` performs them, `games.py` holds the tunes for the other games, and `loops/` holds the versions the game plays.
+- `soundtrack/`: the album page. `score.py` holds all 22 tunes, each in its own style, `make.py` performs them, `games.py` holds the tunes for the other games, and `loops/` holds the versions the game plays.
 - `video/`: the 30-second launch video and its page.
 - `main.js`: ties it together: screens, buttons, camera and saving.
-- `solve.mjs`: plays the levels by itself, to prove they can be finished. Run it with `node solve.mjs`, or `node solve.mjs 3` for one level.
+- `solve.mjs`: plays the levels by itself, to prove they can be finished. Run it with `node solve.mjs 3`, or `node solve.mjs 9-16` for a world.
+- `bots.mjs`: plays them the way a person might, to measure how hard they are.
 
 Run `node --test` after changing a level or how the fox moves. To play locally, run `npx serve .`.
 
@@ -34,7 +37,7 @@ Run `node --test` after changing a level or how the fox moves. To play locally, 
 
 ## What's next
 
-The game is planned to grow to seven worlds. Read [WORLDS.md](WORLDS.md) before adding to it.
+All seven worlds are built. Read [WORLDS.md](WORLDS.md) before changing or adding to them.
 
 ## Ideas
 

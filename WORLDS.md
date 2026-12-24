@@ -1,78 +1,66 @@
-# Seven worlds: the plan for Tailwind
+# The seven worlds of Tailwind
 
-For whoever picks this up next, person or AI. World 1 is finished. The other six haven't been started.
+For whoever picks this up next, person or AI. All seven worlds are built: 56 levels, 168 feathers.
 
 ## Decided by Arthur (December 2026)
 
-- The game grows to **seven worlds**, a bit like a Mario game.
-- **Each world is harder** than the one before.
-- **Every world ends with the Crow King.** He's always the last fight, as Bowser is in Mario.
+- Seven worlds, a bit like a Mario game, each harder than the one before.
+- Every world ends with the Crow King. He's always the last fight, as Bowser is in Mario.
 - Finishing a world gets a proper success screen. Finding every golden feather in it earns a special bonus, and the map shows that you've done it.
-- The map hints that more worlds are coming.
 - The levels are timed, so the clock is always on screen.
+- He asked for the worlds in this plan to be built, each as much fun as the first, and progressively harder.
 
-Everything under "Suggestions" below is an idea to start from. Arthur hasn't agreed to it, so check with him first.
+## The worlds
 
-## The story so far
+| World | Place | New idea | The Crow King's trick | Reward for 24 feathers |
+| --- | --- | --- | --- | --- |
+| 1 | The Windy Island | Gliding | Dives, gets stuck, and sends out shock waves | A golden tail |
+| 2 | The Drowned Castle | The tide rises and falls | Only comes down at low tide, and throws feathers at high tide | A scarf of sea foam |
+| 3 | The Glass Desert | Hot air that only rises in the sun, moving cloud shadows, quicksand | Hides in the dust and dives several times in a row | Desert goggles |
+| 4 | The Lantern Forest | Ledges that are only there in lantern light | Fights in the dark. A lantern dazzles him | A lantern |
+| 5 | The Clockwork City | Ledges, crushers and belts that keep time with the music | Drives a stamping machine that overheats | A clockwork key |
+| 6 | The Islands in the Sky | Falling islands, wind that changes direction, lightning | A chase, with a storm behind you | Cloud boots |
+| 7 | The Nest | Everything so far, and still air where your tail catches nothing | Three fights in a row | The Crow King's crown |
 
-The Crow King stole the island's eight winds. The fox won them back, one pinwheel at a time, and beat him in his castle. He got away over the sea. After World 1 a jetty appears below the castle, with a dotted route to a misty island where you can see him circling. That's World 2, and it's stop nine on the map. Its card says "Across the water".
+The story ends in his nest. There's a chick in it that has never flown, because no wind has ever blown that far. That's why he took it.
 
-The ending shows six islands on the horizon, one for each world still to come. `farIsland` in `ending.js` draws their outlines.
+Rewards are only for show. They never change how the fox moves, so best times stay fair. Keep it that way.
 
-## What World 1 set up
+## Where things are
 
-| Thing | How it works now |
+| Thing | File |
 | --- | --- |
-| Shape | Eight levels on one map. The eighth is the castle. |
-| Feathers | Three a level, 24 a world. A level's pinwheel turns gold when you have all three. |
-| Feather stone | Stands in the middle of the island and fills with gold as you find feathers. It's full at 24. |
-| Endings | `due()` in `main.js` decides which one to show: 1 for finishing the world, 2 for every feather. Each plays once by itself, and "Watch the ending" on the map plays them again. |
-| Bonus | A golden tail that leaves sparkles. It changes nothing about how the fox moves, so best times stay fair. Keep it that way for later bonuses, or give them their own scoreboard. |
-| Clock | Counts steps of the game (60 a second), so it stops when the game is paused and matches the scoreboard exactly. |
+| The key to writing a level | the top of `build.js` |
+| The levels | `worlds/1.js` to `worlds/7.js` |
+| How tides, lanterns, creatures and each king work | `game.js` |
+| Names, words and colours for each world | `story.js` |
+| What the new places, creatures and weather look like | `THEMES` in `world.js`, `creatures.js`, `effects.js` |
+| Maps | `map.js` for World 1, `isles.js` for the rest |
+| Which tune plays where | `SHARE` in `sound.js` |
 
-## What has to change to add World 2
+## Rules worth keeping
 
-The number eight is built in to more places than it looks:
+- **Never change how World 1 plays.** `test/world1.json` holds 48 runs recorded before the other worlds existed, and `test/world1.test.mjs` checks they still turn out the same. If a change to the rules is needed anyway, raise `VERSION` in `game.js`.
+- **Old saves and links must open.** Save codes from before World 2 have eight levels and no `w` at the front.
+- **You can always get back from a feather** without losing a heart. `test/finish-a.test.mjs` and `finish-b` check it.
+- **Nobody restarts under water.** Starts and checkpoints have to be above high tide.
+- A ledge placed `up` 3 is the highest you can reach from the ground with one jump, because its top is a tile higher.
+- In World 5, every timing is in beats. The city's tune is 120 beats a minute, which is 30 steps of the game to a beat, and the game plays it faster or slower to match a level's `beat()`.
 
-1. **`levels.js`**: `LEVELS` is one flat list. Either make it a list of worlds or keep it flat and work out the world from the number.
-2. **`save.js`**: `LEVELS = 8`, and the short save code (used for links and the cookie) expects exactly eight levels. **Old saves and links must keep working.** Give the new code a version mark and keep reading the old one. `seen` holds one bit for each ending, so it needs two bits a world.
-3. **`map.js`**: `STOPS`, `BENDS`, `DOCK` and `paint()` describe one island. Each world needs its own, and a way to sail between them from the jetty.
-4. **`main.js`**: look for `7`, `8` and `24`.
-5. **`ending.js`**: the words are in `ending()` in `main.js`. Each world should get its own scene or at least its own colours.
-6. **`levels.test.mjs`**: checks that there are eight levels, and that each can be finished with every feather. Extend it, and don't loosen it.
-7. **The scoreboard**, in [arthur-fox-consulting](https://github.com/OMA-AFOX/arthur-fox-consulting) under `scores/`: it holds copies of `game.js` and `levels.js` and replays every run to check it. `isGame` and `replay` in `src/replay.js` only accept `tailwind-1` to `tailwind-8`, and "The whole island" in `src/index.js` adds up eight levels. Copy the files over, raise `VERSION` in `game.js` if the rules changed, and republish the server. Pushing to GitHub doesn't publish it.
-8. **`soundtrack/`**: every level has its own style of music. Write new tunes for new levels in `score.py`.
+## Measuring how hard a level is
 
-Changing how the fox moves (`MOVE` in `game.js`) changes every existing level and makes saved best times unfair. New things should be new tiles, creatures or winds.
+`node bots.mjs play 9-16` plays levels with a stand-in that knows the way but presses buttons late, and counts its falls. `node bots.mjs fight` does the same for the kings. It's a rough guide, not a person: it's bad at waiting for a beat and at long glides, so World 5 and World 6 look harder to it than they are.
 
-## Suggestions
+Average falls a level when this was written: World 1, 0.3. World 2, 1.5. World 3, 1.2. World 4, 1.9. World 5, 3 or so. World 6, about 6. World 7, about 3, although nothing in it can be glided past.
 
-### How it gets harder
-
-One new idea a world, taught safely in its first level, stretched in the middle, and mixed with older ideas near the end. Harder should mean more to think about, with less room for mistakes. It shouldn't mean a slower fox, longer levels without checkpoints, or things you can't see coming. The last three worlds can assume the player is good at gliding.
-
-### The worlds
-
-| World | Place | New idea | The Crow King's new trick |
-| --- | --- | --- | --- |
-| 1 | The windy island (finished) | Gliding | Dives, gets stuck, and sends out shock waves |
-| 2 | A drowned castle and its tide pools | The tide rises and falls, so routes open and close | Fights as the water rises |
-| 3 | A desert of glass and dunes | Hot air that only rises in sunlight, and moving shade | Kicks up a sandstorm to hide in |
-| 4 | A forest at night | Lanterns that light platforms for a few seconds | Puts out the lights |
-| 5 | A clockwork city | Machinery that moves on the beat of the music | Fights from inside a machine |
-| 6 | Islands in the sky | Long glides, falling islands and wind that changes direction | A chase, with no ground to stand on |
-| 7 | The nest at the end of the wind | Everything so far | Three fights in a row. Then you find out why he wanted the wind |
-
-### Rewards for every feather
-
-Something you can see on the fox, never something that makes her faster. After the golden tail: a lantern scarf, a tail that trails snow, a crown taken from the Crow King. All seven could light up something on a map of the whole sea.
-
-### Before starting World 2
-
-Build one level around its new idea and let Arthur play it. If it's fun on its own, draw the island.
+Nobody has played Worlds 2 to 7 by hand yet. Arthur's thoughts on them come before anything in this file.
 
 ## Tests to run every time
 
-- `node --test`, which plays every level.
-- Finish a world from a fresh save, and from a save made before your change.
-- Check the endings, the map and the clock at phone size, where the map card covers the bottom of the screen.
+- `node --test`, which finishes every level, with every feather, and beats every king. It takes about four minutes.
+- Finish a world from a fresh save, and from an old one.
+- Check the endings, the maps and the clock at phone size.
+
+## The scoreboard
+
+It's in [arthur-fox-consulting](https://github.com/OMA-AFOX/arthur-fox-consulting) under `scores/`. It holds copies of `game.js`, `build.js`, `levels.js` and `worlds/`, and replays every run to check it. **If a level changes, copy them again and republish the server first**, or new times on that level will be refused. Pushing to GitHub doesn't publish it.
