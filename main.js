@@ -38,7 +38,7 @@ function card() {
   const L = LEVELS[n]; sound.ready(sound.tune(L.theme)); if (goal === 7) sound.ready('king'); $('name').textContent = L.name; $('number').textContent = `Level ${label(n)}`; $('found').innerHTML = [0, 1, 2].map((i) => `<i class="${save.feathers[n] & (1 << i) ? 'got' : ''}"></i>`).join(''); $('time').textContent = save.best[n] ? `Best time ${tell(save.best[n])}` : save.done > n ? '' : 'Not finished yet';
 }
 function toMap() { mode = 'map'; s = null; if (save.run) { save.run = null; keep(); } show('map'); card(); sound.music(sound.tune(`map${world + 1}`)); tally(); }
-const tally = () => { $('total').textContent = shiny() ? 'All 24 feathers' : `${total()} of 24`; $('again').hidden = doneIn(world) < EACH; $('all').classList.toggle('full', shiny()); $('chart').hidden = save.done < EACH; };
+const tally = () => { $('total').textContent = shiny() ? 'All 24 feathers' : `${total()} of 24`; $('again').hidden = doneIn(world) < EACH; $('again').textContent = finale() ? 'Watch the ending' : 'Replay the victory'; $('all').classList.toggle('full', shiny()); $('chart').hidden = save.done < EACH; };
 /** Goes to another world's map */
 function sail(w, stop = 0) { if (curtain || w < 0 || w > reached()) return; sound.fx.open(); wipe(() => { world = w; at = goal = stop; save.at = Math.min(save.done, TOTAL - 1, w * EACH + Math.min(stop, 7)); keep(); toMap(); if (stop === 0 && !doneIn(w)) name(`World ${w + 1}`, STORY[w].name); }); }
 const name = (small, big) => { $('banner').innerHTML = `<small>${small}</small>${big}`; $('banner').className = ''; void $('banner').offsetWidth; $('banner').className = 'on'; };
