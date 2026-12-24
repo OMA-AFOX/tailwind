@@ -1,22 +1,27 @@
 // Keeping your place. Progress is written to this browser after every change, with a cookie as a second copy.
 // Two saves are always added together, never swapped, so opening an old one can't lose anything.
-const KEY = 'tailwind', LEVELS = 8, whole = (v, most) => (Number.isInteger(v) && v >= 0 && v <= most ? v : 0);
-export const fresh = () => ({ done: 0, at: 0, feathers: Array(LEVELS).fill(0), best: Array(LEVELS).fill(0), run: null, seen: 0, plain: false });
+import { EACH, TOTAL } from './story.js';
+const KEY = 'tailwind', LEVELS = TOTAL, whole = (v, most) => (Number.isInteger(v) && v >= 0 && v <= most ? v : 0);
+export const fresh = () => ({ done: 0, at: 0, feathers: Array(LEVELS).fill(0), best: Array(LEVELS).fill(0), run: null, seen: 0, off: 0 });
 /** Makes sure whatever was read is a real save, whoever wrote it */
 export function tidy(v) {
-  const s = fresh(); if (!v || typeof v !== 'object') return s; s.done = whole(v.done, LEVELS); s.at = Math.min(whole(v.at, 7), s.done, 7);
+  const s = fresh(); if (!v || typeof v !== 'object') return s; s.done = whole(v.done, LEVELS); s.at = Math.min(whole(v.at, LEVELS - 1), s.done, LEVELS - 1);
   for (let i = 0; i < LEVELS; i++) { s.feathers[i] = whole(v.feathers?.[i], 7); const b = Number(v.best?.[i]); s.best[i] = b > 0 && b < 36000 ? b : 0; }
-  s.seen = whole(v.seen, 3); s.plain = v.plain === true; // endings already watched, and the golden tail switched off
-  const r = v.run; if (r && Number.isInteger(r.level) && r.level >= 0 && r.level <= Math.min(7, s.done) && whole(r.steps, 216000) && Array.isArray(r.moves) && r.moves.length < 60000 && r.moves.every((m) => Array.isArray(m) && m.length === 2 && m.every((n) => Number.isInteger(n) && n >= 0))) s.run = { level: r.level, steps: r.steps, version: r.version, moves: r.moves };
+  s.seen = whole(v.seen, 4 ** (LEVELS / EACH) - 1); s.off = whole(v.off, 2 ** (LEVELS / EACH) - 1) | (v.plain === true ? 1 : 0); // endings already watched (two bits a world), and rewards switched off (one bit a world). `plain` is from before World 2
+  const r = v.run; if (r && Number.isInteger(r.level) && r.level >= 0 && r.level <= Math.min(LEVELS - 1, s.done) && whole(r.steps, 216000) && Array.isArray(r.moves) && r.moves.length < 60000 && r.moves.every((m) => Array.isArray(m) && m.length === 2 && m.every((n) => Number.isInteger(n) && n >= 0))) s.run = { level: r.level, steps: r.steps, version: r.version, moves: r.moves };
   return s;
 }
-export function add(a, b) { const s = fresh(); s.done = Math.max(a.done, b.done); s.at = b.done > a.done ? b.at : a.at; for (let i = 0; i < LEVELS; i++) { s.feathers[i] = a.feathers[i] | b.feathers[i]; s.best[i] = Math.min(a.best[i] || 1e9, b.best[i] || 1e9) % 1e9; } s.run = a.run ?? b.run; s.seen = a.seen; s.plain = a.plain; return s; }
+export function add(a, b) { const s = fresh(); s.done = Math.max(a.done, b.done); s.at = b.done > a.done ? b.at : a.at; for (let i = 0; i < LEVELS; i++) { s.feathers[i] = a.feathers[i] | b.feathers[i]; s.best[i] = Math.min(a.best[i] || 1e9, b.best[i] || 1e9) % 1e9; } s.run = a.run ?? b.run; s.seen = a.seen | b.seen; s.off = a.off; return s; }
 const same = (a, b) => ['done', 'feathers', 'best'].every((k) => String(a[k]) === String(b[k]));
 
 // A save squeezed into a short code, for the cookie and for links. It leaves out a level you're halfway through.
 const sum = (t) => [...t].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 46655, 7).toString(36);
-export function code(s) { const t = [s.done, s.at, s.feathers.join(''), s.best.map((b) => Math.round(b * 60).toString(36)).join('-')].join('.'); return `${t}.${sum(t)}`; }
-export function read(text) { const m = /^((\d)\.(\d)\.(\d{8})\.([0-9a-z-]{15,60}))\.([0-9a-z]+)$/.exec(String(text).trim()); if (!m || sum(m[1]) !== m[6]) return null; return tidy({ done: +m[2], at: +m[3], feathers: [...m[4]].map(Number), best: m[5].split('-').map((b) => parseInt(b, 36) / 60) }); }
+// Saves from before World 2 have no `w` at the front, and exactly eight levels. They must always open.
+export function code(s) { let n = LEVELS; while (n > EACH && !s.feathers[n - 1] && !s.best[n - 1]) n--; const t = ['w', s.done, s.at, s.seen.toString(36), s.feathers.slice(0, n).join(''), s.best.slice(0, n).map((b) => Math.round(b * 60).toString(36)).join('-')].join('.'); return `${t}.${sum(t)}`; }
+export function read(text) {
+  const t = String(text).trim(), times = (q) => q.split('-').map((b) => parseInt(b, 36) / 60); let m = /^(w\.(\d+)\.(\d+)\.([0-9a-z]+)\.([0-7]{8,56})\.([0-9a-z-]+))\.([0-9a-z]+)$/.exec(t); if (m) return sum(m[1]) === m[7] ? tidy({ done: +m[2], at: +m[3], seen: parseInt(m[4], 36), feathers: [...m[5]].map(Number), best: times(m[6]) }) : null;
+  m = /^((\d)\.(\d)\.(\d{8})\.([0-9a-z-]{15,60}))\.([0-9a-z]+)$/.exec(t); return !m || sum(m[1]) !== m[6] ? null : tidy({ done: +m[2], at: +m[3], feathers: [...m[4]].map(Number), best: times(m[5]) });
+}
 
 export function load() {
   let a = fresh(), b = null; try { a = tidy(JSON.parse(localStorage.getItem(KEY))); } catch { /* nothing yet, or not allowed */ } try { b = read(/(?:^|; )tailwind-save=([^;]+)/.exec(document.cookie)?.[1] ?? ''); } catch { /* not allowed */ } return b ? add(a, b) : a;

@@ -1,4 +1,4 @@
-// The album, in order. Lengths are in seconds.
+// The album, in order. Lengths are in seconds. `look` is the setting behind a track on the album page, if it isn't called the same.
 export const TRACKS = [
   { id: 'map', bpm: 126, name: 'The Still Island', where: 'World map', style: 'Bossa nova', length: 86, loop: 60.9524 },
   { id: 'meadow', bpm: 100, name: 'Dandelion Meadow', where: 'Level 1', style: 'Calypso rag', length: 103, loop: 76.8000 },
@@ -9,5 +9,17 @@ export const TRACKS = [
   { id: 'snow', bpm: 118, name: 'Slow Down Early', where: 'Frostpine Pass', style: 'Music box', length: 92, loop: 65.0847 },
   { id: 'storm', bpm: 156, name: 'Stormcloud Stair', where: 'Level 7', style: 'Surf western', length: 83, loop: 49.2308 },
   { id: 'roost', bpm: 118, name: 'Crow Country', where: 'The Crow King’s Roost', style: 'Spooky tango', length: 92, loop: 65.0847 },
-  { id: 'king', bpm: 170, name: 'The Crow King', where: 'Boss fight', style: 'Breakneck chase', length: 65, loop: 45.1765 },
+  { id: 'king', bpm: 170, name: 'The Crow King', where: 'Boss fight', style: 'Breakneck chase', length: 65, loop: 45.1765, look: 'roost' },
+  { id: 'shore', bpm: 132, name: 'Low Water', where: 'The Drowned Castle', style: 'Hornpipe', length: 83, loop: 58.1818 },
+  { id: 'keep', bpm: 138, name: 'Sunken Halls', where: 'The Bell Tower', style: 'Underwater waltz', length: 66, loop: 41.7391 },
+  { id: 'dunes', bpm: 112, name: 'Hot Air', where: 'The Glass Desert', style: 'Desert groove', length: 76, loop: 51.4286 },
+  { id: 'glass', bpm: 120, name: 'Mirage', where: 'The Glass Dunes', style: 'Shimmer', length: 67, loop: 48.0000 },
+  { id: 'forest', bpm: 152, name: 'Firefly Waltz', where: 'The Lantern Forest', style: 'Night waltz', length: 60, loop: 37.8947, look: 'midnight' },
+  { id: 'city', bpm: 120, name: 'Clockwork', where: 'The Clockwork City', style: 'Mechanical swing', length: 71, loop: 64.0000, look: 'brass' },
+  { id: 'sky', bpm: 140, name: 'Nothing Underneath', where: 'The Islands in the Sky', style: 'Skipping pop', length: 65, loop: 54.8571, look: 'isles' },
+  { id: 'aurora', bpm: 96, name: 'The Long Glide', where: 'Level 6-5', style: 'Floating', length: 93, loop: 60.0000 },
+  { id: 'nest', bpm: 104, name: 'The End of the Wind', where: 'The Nest', style: 'Cold march', length: 86, loop: 73.8462 },
+  { id: 'far', bpm: 112, name: 'Further Out', where: 'World maps, 4 to 7', style: 'Slow bossa', length: 72, loop: 68.5714, world: 3 },
+  { id: 'end', bpm: 92, name: 'A Little Wind', where: 'The last ending', style: 'Lullaby', length: 86, loop: 83.4783, look: 'meadow' },
+  { id: 'last', bpm: 164, name: 'Last Feather', where: 'The last fight', style: 'Galloping showdown', length: 67, loop: 46.8293, look: 'nest' },
 ];

@@ -3,7 +3,7 @@ import { build } from '../build.js';
 
 export default [
   build('Low Water', 'shore', 18, (b) => {
-    b.tide(1, 5.4, 12, 0.2).g(15, 7).p(3, 0, 'P').p(10, 0, 'ooo').say(7, 'The tide comes and goes. Cross the sand while it’s out.').g(2, 5).g(12, 3).p(2, 0, 'ooo').p(7, 0, 'x').g(2, 5).g(10, 7).p(6, 0, 'x').p(2, 3, 'QQ').say(1, 'Crabs stop to look around. Jump on them then.');
+    b.tide(1, 5.4, 12, 0.2).g(15, 7).p(3, 0, 'P').p(10, 0, 'ooo').say(7, 'The tide comes and goes. Cross the sand while it’s out.').g(2, 5).g(12, 3).p(2, 0, 'ooo').p(7, 0, 'x').g(2, 5).g(10, 7).p(6, 0, 'x').p(2, 3, 'QQ').say(1, 'Crabs stop to look around. That’s the time to jump on them.');
     b.g(2, 5).g(16, 3).p(3, 0, 'ooo').p(4, 4, '===').p(5, 5, 'o').p(10, 0, 'x').p(10, 4, '===').p(11, 5, 'F').g(2, 5).g(9, 7).p(3, 0, 'oo').p(6, 0, 'b').gap(11).float(1, -5, 3).float(6, -5, 3).arc(1, 1, 9, 2).say(-6, 'Rafts float up with the tide.');
     b.g(10, 7).p(3, 0, 'K').p(7, 0, 'x').g(2, 5).g(8, 3).p(2, 0, 'x').p(4, 3, 'Q').g(6, 1).p(2, 0, 'F').g(4, 3).g(3, 5).g(8, 8).p(2, 0, 'oooo').gap(8).arc(0, 2, 8, 2).g(9, 7).p(4, 0, 'x').p(6, 0, 'b');
     b.gap(15).float(1, -5, 3).p(6, 0, '==').p(6, 1, 'oo').float(10, -5, 3).p(6, -5, '==').p(6, -4, 'F').g(7, 7).p(3, 0, 'S').g(6, 12).p(1, 0, 'oooo').g(6, 9).p(3, 0, 'x').g(18, 7).p(2, 0, 'ooo').p(10, 0, 'G');
