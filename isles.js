@@ -1,4 +1,5 @@
 // The maps of Worlds 2 to 7. World 1's island is painted in map.js. Each has eight stops, a curve between each pair, and its own things growing on it.
+import { crowds } from './landmarks.js';
 import { blob, canvas, dice, mix, poly } from './world.js';
 const W = 1600, H = 900;
 /** Where the levels are, and the bend in the path after each one. Every world ends at about the same place, beside the jetty */
@@ -62,5 +63,6 @@ export function paintIsle(world, s, deep, along) {
   if (o.land === 'mass') { g.strokeStyle = '#1d142638'; g.lineWidth = 30; road(0, 7); g.strokeStyle = o.road; g.lineWidth = 21; road(0, 7); g.strokeStyle = mix(o.road, '#5a3a2a', 0.3); g.lineWidth = 3; g.setLineDash([2, 16]); road(0, 7); g.setLineDash([]); }
   const things = [], on = (x, y) => lumps.some(([a, b, rx, ry]) => ((x - a) / (rx * 0.8)) ** 2 + ((y - b) / (ry * 0.76)) ** 2 < 1), clear = (x, y, r) => { for (let p = 0; p <= 7; p += 0.05) { const [a, b] = along(p); if (Math.hypot(a - x, (b - y) * 1.2) < r) return false; } return stops.every(([a, b]) => Math.hypot(a - x, b - y) > r + 22) && Math.hypot(x - stone[0], y - stone[1]) > 66 && o.marks.every(([a, b]) => Math.hypot(a - x, (b - y) * 1.3) > 84); };
   for (const [kind, n, x = 800, y = 450, rx = 690, ry = 330] of o.grow) for (let i = 0, made = 0; i < n * 14 && made < n; i++) { const a = roll() * 6.283, d = Math.sqrt(roll()), X = x + Math.cos(a) * rx * d, Y = y + Math.sin(a) * ry * d; if (on(X, Y) && clear(X, Y, o.land === 'mass' ? 40 : 26)) { made++; things.push([Y, X, THINGS[kind], (o.land === 'mass' ? 0.8 : 0.62) + roll() * 0.4, roll()]); } }
+  for (let i = things.length - 1; i >= 0; i--) if (crowds(world, stops, things[i][1], things[i][0])) things.splice(i, 1);
   for (const [x, y, k, big] of o.marks) things.push([y, x, typeof k === 'string' ? THINGS[k] : k, big, 0.3]); things.sort((p, q) => p[0] - q[0]); for (const [y, x, draw, k, q] of things) { g.save(); g.translate(x, y); g.scale(k, k); draw(g, q); g.restore(); } return c;
 }

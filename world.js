@@ -87,7 +87,7 @@ function layer([kind, colour, , base, bump], theme, W, H, seed) {
 export function backdrop(theme, w, h) {
   const t = THEMES[theme], sky = canvas(w, h), g = sky.getContext('2d'), f = g.createLinearGradient(0, 0, 0, h * 0.92); f.addColorStop(0, t.sky[0]); f.addColorStop(0.55, t.sky[1]); f.addColorStop(1, t.sky[2]); g.fillStyle = f; g.fillRect(0, 0, w, h);
   if (t.sun) { const [col, x, y, r] = t.sun, R = r * h, X = x * w, Y = y * h, halo = g.createRadialGradient(X, Y, R * 0.8, X, Y, R * 5); halo.addColorStop(0, col + '8c'); halo.addColorStop(1, col + '00'); g.fillStyle = halo; g.fillRect(0, 0, w, h); g.fillStyle = col; blob(g, X, Y, R); }
-  const W = Math.round(Math.max(w * 1.25, h * 2)), layers = t.far.map((d, i) => ({ c: layer(d, theme, W, h, 31 + i * 17), top: d[0] === 'crystal' ? 0 : Math.max(0, Math.floor(h * (d[3] - d[4] - { hills: 0.02, clouds: 0.14, peaks: 0.5, trees: 0.24, orchard: 0.24, mills: 0.42, pines: 0.24, islands: 0.12, masts: 0.3, towers: 0.6, dunes: 0.03, coral: 0.3, ruins: 0.5, castle: 0.66, mesas: 0.42, shards: 0.5, forest: 1, roots: 1, chimneys: 0.75, gears: 0.32, tangle: 0.6, aurora: 1, skyisles: 1 }[d[0]]))), par: d[2], none: d[0] === 'aurora' || d[0] === 'skyisles', low: mix(d[1], t.sky[2], d[0] === 'masts' || d[0] === 'islands' ? 0.2 : 0.42) }));
+  const W = Math.round(Math.max(w * 1.25, h * 2)), layers = t.far.map((d, i) => ({ c: layer(d, theme, W, h, 31 + i * 17), top: d[0] === 'crystal' ? 0 : Math.max(0, Math.floor(h * (d[3] - d[4] - { hills: 0.02, clouds: 0.14, peaks: 0.5, trees: 0.24, orchard: 0.24, mills: 0.42, pines: 0.24, islands: 0.12, masts: 0.3, towers: 0.6, dunes: 0.03, coral: 0.3, ruins: 0.5, castle: 0.66, mesas: 0.42, shards: 0.5, forest: 1, roots: 1, chimneys: 0.75, gears: 0.32, tangle: 0.6, aurora: 1, skyisles: 1 }[d[0]]))), par: d[2], none: d[0] === 'aurora' || d[0] === 'skyisles' }));
   // Each layer stops where a nearer one hides it, and lands on whole pixels: painting the full screen four times over is what slows big sharp screens down
   return (ctx, camX, camY, ts) => {
     let end = h; for (let i = layers.length - 1; i >= 0; i--) { const l = layers[i]; l.y = Math.round(-camY * ts * l.par * 0.25); l.end = end; end = Math.min(end, l.y + l.c.solid); }
@@ -95,7 +95,7 @@ export function backdrop(theme, w, h) {
     for (const l of layers) {
       const X = Math.round(-((((camX * ts * l.par) % W) + W) % W)), from = Math.max(l.top, -l.y), tall = Math.min(h, l.end - l.y) - from, show = (x, at) => { const wide = Math.min(W - x, w - at); if (wide > 0) ctx.drawImage(l.c, x, from, wide, tall, at, l.y + from, wide, tall); };
       if (tall > 0) { show(-X, 0); if (X + W < w) show(0, X + W); }
-      if (l.y < 0 && !l.none && l.end > h + l.y - 1) { ctx.fillStyle = l.low; ctx.fillRect(0, h + l.y - 1, w, l.end - (h + l.y - 1)); }
+      if (l.y < 0 && !l.none && l.end > h + l.y - 1) { const y = h + l.y - 1, run = (x, at) => { const wide = Math.min(W - x, w - at); if (wide > 0) ctx.drawImage(l.c, x, h - 1, wide, 1, at, y, wide, l.end - y); }; run(-X, 0); if (X + W < w) run(0, X + W); }
     }
   };
 }

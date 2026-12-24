@@ -18,7 +18,7 @@ HTML, CSS and JavaScript. There is nothing to install or build.
 - `world.js`: skies, scenery and ground, with a palette for each setting in `THEMES`.
 - `sprites.js`: the fox, World 1's creatures, and objects. `creatures.js` has everyone from World 2 onwards.
 - `effects.js`: the sea, cloud shadows, lantern light, dust, lightning and the storm.
-- `map.js`: World 1's island, and drawing the maps. `isles.js` paints the other six.
+- `map.js`: World 1's island, and drawing the maps. `isles.js` paints the other six. `landmarks.js` draws the hint beside each level.
 - `ending.js`: what you see after beating the Crow King in a world, and again after finding its 24 feathers.
 - `save.js`: keeping your place: in the browser, as a file or as a link. A level you're halfway through is kept as the list of buttons pressed, and played again to get back to the same spot.
 - `scores.js`: the best times button. It's kept in the site's repo, which also holds copies of the rules and levels to check times with, so change them together, and raise `VERSION` in `game.js` if an old run would turn out differently.

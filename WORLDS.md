@@ -36,6 +36,7 @@ Rewards are only for show. They never change how the fox moves, so best times st
 | Names, words and colours for each world | `story.js` |
 | What the new places, creatures and weather look like | `THEMES` in `world.js`, `creatures.js`, `effects.js` |
 | Maps | `map.js` for World 1, `isles.js` for the rest |
+| The little moving landmark beside each level on the maps, hinting at what's in it | `landmarks.js` |
 | Which tune plays where | `SHARE` in `sound.js` |
 
 ## Rules worth keeping
