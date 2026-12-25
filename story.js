@@ -19,7 +19,7 @@ export const STORY = [
     done: ['Nowhere left to fly', 'You chased him right across the sky. There’s only one place he can go now: home, to the end of the wind.', 'You caught him', 'The Crow King has flown, but only just.'],
     gift: ['Cloud boots', 'Every feather from the sky. They leave a puff of cloud wherever you step.', 'Cloud boots'], sky: ['#3f8fe0', '#9fd4fb', '#fff4e0'], land: ['#8ad468', '#6cbb57', '#54a04b'], sea: ['#ffffff', '#cfe6f8', '#8fbbe0'] },
   { name: 'The Nest', next: '', hint: 'around the nest',
-    done: ['Why he took the wind', 'There’s a chick in the nest. It’s never been able to fly, because no wind has ever blown this far. That’s all he wanted it for. So you let a little of it stay.', 'It’s over', 'The Crow King isn’t fighting any more. He’s looking at something in the nest.'],
+    done: ['The end', 'All 56 pinwheels are turning, the chick can fly, and the Crow King is very nearly polite. You can go anywhere now, whenever you like.', 'It’s over', 'The Crow King isn’t fighting any more. He’s looking at something in the nest.'],
     gift: ['The Crow King’s crown', 'All 24, right to the end of the wind. He took off his crown and held it out to you. It’s a bit big.', 'Crown'], sky: ['#4a3f7a', '#e08a86', '#ffe6b8'], land: ['#b39468', '#957852', '#775d42'], sea: ['#e0a89a', '#80608a', '#3a2f5c'] },
 ];
 export const EACH = 8, TOTAL = STORY.length * EACH, FEATHERS = EACH * 3;

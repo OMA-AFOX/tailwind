@@ -21,7 +21,7 @@ export function build(name, theme, H, fill, ground = '#') {
     p(dx, up, text) {
       [...text].forEach((ch, i) => {
         const x = x0 + dx + i, y = base + up, at = { x: x + 0.5, y: H - y }; if (ch === ' ') return;
-        if (FOES[ch]) L.foes.push({ kind: FOES[ch], ...at, ...MORE[ch] }); else if (ch === 'F') L.feathers.push({ x: at.x, y: at.y - 0.5 }); else if (ch === 'K') L.checks.push(at); else if (ch === 'G') L.goal = at; else if (ch === 'P') L.start = at; else { if (ch === 'q') L.sand = true; if (ch === 'L') (L.lamps ||= []).push([x + 0.5, H - y - 0.5]); put(x, y, ch); }
+        if (FOES[ch]) L.foes.push({ kind: FOES[ch], ...at, ...MORE[ch] }); else if (ch === 'F') L.feathers.push({ x: at.x, y: at.y - 0.5 }); else if (ch === 'K') L.checks.push(at); else if (ch === 'G') L.goal = at; else if (ch === 'P') L.start = at; else { if (ch === 'q') L.sand = true; if (ch === 'L') (L.lamps ||= []).push([x + 0.5, H - y - 0.5]); if (y >= H) (L.lost ||= []).push(`${ch} at ${x},${y}`); put(x, y, ch); }
       }); return b;
     },
     wall(dx, up, w, h, ch = '#') { for (let x = 0; x < w; x++) for (let y = 0; y < h; y++) put(x0 + dx + x, base + up + y, ch); return b; },

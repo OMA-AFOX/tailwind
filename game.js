@@ -1,6 +1,6 @@
 // The rules of Tailwind, with no pictures or sound. One step is a sixtieth of a second and distances are in tiles.
 // x is the fox's middle and y is her feet. y goes down, like the rows of the level.
-export const DT = 1 / 60, VERSIONS = [1, 2, 2, 2, 2, 2, 2]; // one for each world: change it when a run played there before would no longer turn out the same
+export const DT = 1 / 60, VERSIONS = [1, 2, 2, 2, 3, 3, 2]; // one for each world: change it when a run played there before would no longer turn out the same
 /** Sine from plain sums, because browsers round their own slightly differently and a run has to play back the same everywhere */
 const cos = (a) => sin(a + 1.5707963267948966), TURN = 6.283185307179586, sin = (a) => { a -= Math.floor(a / TURN + 0.5) * TURN; if (a > TURN / 4) a = TURN / 2 - a; else if (a < -TURN / 4) a = -TURN / 2 - a; const q = a * a; return a * (1 - (q / 6) * (1 - (q / 20) * (1 - (q / 42) * (1 - (q / 72) * (1 - (q / 110) * (1 - (q / 156) * (1 - q / 210))))))); };
 export const MOVE = { speed: 7.4, ground: 48, air: 34, stop: 52, iceGo: 15, iceStop: 5, jump: 18.7, up: 42, down: 64, fall: 19, glideFall: 2.3, glideTime: 66, spring: 25, bounce: 12.5, puff: 21.5, coyote: 6, buffer: 8, half: 0.36, tall: 0.86 };
@@ -23,8 +23,9 @@ export const gusting = (s, w) => { if (!w.swap) return w.push; const k = s.t % (
 /** One-way ledges that come and go */
 const ledge = (s, t) => t === T.plank || t === T.crumble || t === T.spring || (t === T.moon && s.lit > 0) || ((t === T.tick || t === T.tock) && ticking(s.level, s.t).a === (t === T.tick));
 
-export function begin(level) {
-  const s = { level, W: level.W, H: level.H, grid: Uint8Array.from(level.grid), t: 0, x: level.start.x, y: level.start.y, vx: 0, vy: 0, face: 1, ground: true, coyote: 0, buffer: 0, held: false, glide: MOVE.glideTime, gliding: false, ride: -1, hearts: 3, safe: { ...level.start }, check: { ...level.start }, hurt: 0, out: 0, seeds: 0, feathers: 0, won: 0, crumble: [], foes: [], movers: level.movers.map((m) => ({ ...m, x: m.x0, y: m.y0 })), news: [], wind: 0, lift: false, sink: 0, lit: 0, dim: 0, sea: null, still: false, storm: level.chase ? -99 : null };
+/** `hard` is hard mode: three hearts from the start of the level to the pinwheel, no way to win any back, and checkpoints that do nothing. Lose all three and it's over */
+export function begin(level, hard = false) {
+  const s = { level, hard, over: false, W: level.W, H: level.H, grid: Uint8Array.from(level.grid), t: 0, x: level.start.x, y: level.start.y, vx: 0, vy: 0, face: 1, ground: true, coyote: 0, buffer: 0, held: false, glide: MOVE.glideTime, gliding: false, ride: -1, hearts: 3, safe: { ...level.start }, check: { ...level.start }, hurt: 0, out: 0, seeds: 0, feathers: 0, won: 0, crumble: [], foes: [], movers: level.movers.map((m) => ({ ...m, x: m.x0, y: m.y0 })), news: [], wind: 0, lift: false, sink: 0, lit: 0, dim: 0, sea: null, still: false, storm: level.chase ? -99 : null };
   s.foes = level.foes.map(wakeFoe); s.movers.forEach((m) => { m.fell = 0; m.vy = 0; }); place(s); return s;
 }
 const wakeFoe = (f) => ({ ...f, x0: f.x, y0: f.y, vx: f.kind === 'beetle' ? -1.6 : f.kind === 'hedgehog' ? -1.1 : f.vx || 0, vy: 0, dead: 0, clock: Math.floor((f.x * 13) % 60), ...(f.kind === 'king' ? { hp: f.hp || 3, hp0: f.hp || 3, mode: 'wait', y: f.y - 7 } : {}) });
@@ -47,13 +48,14 @@ function harm(s, from) {
 }
 function tumble(s) { s.news.push({ kind: 'fall', x: s.x, y: s.y }); s.hearts--; s.out = 1; }
 function comeBack(s) {
+  if (s.hard && s.hearts <= 0) { s.over = true; s.news.push({ kind: 'over', x: s.x, y: s.y }); return; }
   const again = s.hearts <= 0, p = again ? s.check : s.safe; Object.assign(s, { x: p.x, y: p.y, vx: 0, vy: 0, out: 0, hurt: 100, glide: MOVE.glideTime, gliding: false, ground: true, ride: -1 });
   for (const k of s.crumble) s.grid[k.at] = T.crumble; s.crumble = []; s.sink = 0; if (again) { s.hearts = 3; const beaten = s.foes.filter((f) => f.kind === 'king' && f.dead && f.to < s.check.x); s.foes = s.level.foes.map(wakeFoe); for (const f of s.foes) if (beaten.some((k) => k.x0 === f.x0)) f.dead = 999; } if (s.storm != null && s.storm > -99) s.storm = Math.min(s.storm, p.x - (again ? 15 : 11)); s.lit = 0; s.news.push({ kind: 'back', again });
 }
 
 /** One step. `go` is { left, right, jump, press }. `press` is a new push of the jump button, which counts even if it was let go again before this step. */
 export function step(s, go) {
-  s.news = []; s.t++; place(s); const M = MOVE;
+  s.news = []; s.t++; if (s.over) return; place(s); const M = MOVE;
   if (s.out) { if (++s.out > 50) comeBack(s); foes(s); return; }
   if (s.won) { s.won++; go = {}; }
   if (s.hurt) s.hurt--; if (s.lit) s.lit--; if (s.dim) s.dim--;
@@ -101,7 +103,7 @@ export function step(s, go) {
   if (s.sea != null && s.y > s.sea + 0.62) { s.news.push({ kind: 'splash', x: s.x, y: s.sea }); tumble(s); return; }
   if (s.y > s.H + 1.5) { tumble(s); return; }
   s.level.feathers.forEach((f, i) => { if (!(s.feathers & (1 << i)) && near(f.x, s.x, 0.8) && near(f.y, s.y - 0.45, 0.85)) { s.feathers |= 1 << i; s.news.push({ kind: 'feather', x: f.x, y: f.y }); } });
-  for (const p of s.level.checks) if (s.check.x < p.x && near(p.x, s.x, 0.7) && s.y <= p.y + 0.1 && s.y > p.y - 3) { s.check = { ...p }; s.hearts = 3; s.news.push({ kind: 'check', x: p.x, y: p.y }); }
+  if (!s.hard) for (const p of s.level.checks) if (s.check.x < p.x && near(p.x, s.x, 0.7) && s.y <= p.y + 0.1 && s.y > p.y - 3) { s.check = { ...p }; s.hearts = 3; s.news.push({ kind: 'check', x: p.x, y: p.y }); }
   const G = s.level.goal; if (!s.won && near(G.x, s.x, 0.9) && s.y > G.y - 4 && s.y < G.y + 0.2 && !s.foes.some((f) => f.kind === 'king' && !f.dead)) { s.won = 1; s.news.push({ kind: 'won', x: G.x, y: G.y }); }
   foes(s);
 }
@@ -276,6 +278,6 @@ function king(s, f) {
 export const bits = (go) => (go.left ? 1 : 0) + (go.right ? 2 : 0) + (go.jump ? 4 : 0) + (go.press ? 8 : 0);
 const unbits = (n) => ({ left: !!(n & 1), right: !!(n & 2), jump: !!(n & 4), press: !!(n & 8) });
 /** Plays a level again from its list of [step, buttons]. Stops at the pinwheel or after `most` steps. */
-export function again(level, moves, most, heard) {
-  const s = begin(level); let next = 0, go = {}; while (s.t < most && !s.won) { if (moves[next]?.[0] === s.t) go = unbits(moves[next++][1]); step(s, go); if (heard) for (const n of s.news) heard(n); } s.used = next; return s;
+export function again(level, moves, most, heard, hard = false) {
+  const s = begin(level, hard); let next = 0, go = {}; while (s.t < most && !s.won && !s.over) { if (moves[next]?.[0] === s.t) go = unbits(moves[next++][1]); step(s, go); if (heard) for (const n of s.news) heard(n); } s.used = next; return s;
 }

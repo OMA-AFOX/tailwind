@@ -8,6 +8,8 @@ A platform game about a fox who glides on her tail. The Crow King has stolen the
 
 Arrow keys or A and D to run. Space to jump, and hold it in the air to glide. On a phone there are buttons on the screen. Each level hides three golden feathers. Find all 24 in a world and you win something to wear.
 
+Beating a level unlocks its hard mode, chosen on the map (or with H): three hearts from start to finish, no checkpoints, and back to the start when they're gone. Hard times are kept and posted separately. Feathers found on hard are kept even if you don't finish.
+
 ## Files
 
 HTML, CSS and JavaScript. There is nothing to install or build.
@@ -20,6 +22,7 @@ HTML, CSS and JavaScript. There is nothing to install or build.
 - `effects.js`: the sea, cloud shadows, lantern light, dust, lightning and the storm.
 - `map.js`: World 1's island, and drawing the maps. `isles.js` paints the other six. `landmarks.js` draws the hint beside each level.
 - `ending.js`: what you see after beating the Crow King in a world, and again after finding its 24 feathers.
+- `finale.js`: the film at the very end: the nest, the flight home over every world with its creatures, and everyone on the hill. It's 80 seconds and can be skipped.
 - `save.js`: keeping your place: in the browser, as a file or as a link. A level you're halfway through is kept as the list of buttons pressed, and played again to get back to the same spot.
 - `scores.js`: the best times button. It's kept in the site's repo, which also holds copies of the rules and levels to check times with, so change them together, and raise `VERSION` in `game.js` if an old run would turn out differently.
 - `sound.js`: sound effects, and playing the music.

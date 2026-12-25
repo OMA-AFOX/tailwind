@@ -22,12 +22,24 @@ function vent(g, W, A, on, v) {
   if (W.puff > 0) { const p = 1 - W.puff; g.fillStyle = '#e8e4ea'; for (let k = 0; k < 5; k++) { g.globalAlpha = W.puff * 0.5; blob(g, mid + (k - 2) * wide * 0.16, Math.min(y, cy + rows - 1.5) - p * (2.2 + (k % 2)), 0.28 + p * 0.45); } g.globalAlpha = 1; }
   if (A < 0.7 && s.level.clouds) { const top = Math.max(W.y0, cy - 1), end = Math.min(W.y1, cy + rows + 1); g.fillStyle = '#ffffff'; g.globalAlpha = (0.7 - A) * 0.42; for (let k = 0; k < (end - top) * 0.9; k++) { const Y = top + ((k * 0.618) % 1) * (end - top); blob(g, W.x0 + 0.4 + ((k * 0.382) % 1) * (wide - 0.8) + Math.sin(time + k) * 0.06, Y + Math.sin(time * 0.8 + k * 2) * 0.12, 0.055); } g.globalAlpha = 1; }
 }
+/** Air so still that a tail catches nothing. The whole sky behind goes flat and grey, ash hangs in it, and it starts and stops at a clear edge with a sign on it: a tail, crossed out */
+function stillAir(g, W, v) {
+  const { time, cx, cy, cols, rows } = v, a = Math.max(W.x0, cx - 1), b = Math.min(W.x1, cx + cols + 1); if (b <= a) return; g.fillStyle = '#8d8f98'; g.globalAlpha = W.x1 - W.x0 > 100 ? 0.36 : 0.62; g.fillRect(a, cy - 1, b - a, rows + 2);
+  g.fillStyle = '#f0ede6'; const wide = W.x1 - W.x0; for (let i = 0; i < wide * 2.2; i++) { const x = W.x0 + ((i * 0.618) % 1) * wide; if (x < a || x > b) continue; const y = cy + ((i * 0.377 + time * 0.01) % 1) * rows; g.globalAlpha = 0.55; g.fillRect(x, y, 0.09, 0.09); }
+  for (const [x, d] of [[W.x0, 1], [W.x1, -1]]) { if (x < cx - 1 || x > cx + cols + 1 || x < 6) continue; const f = g.createLinearGradient(x, 0, x + d * 1.3, 0); f.addColorStop(0, '#3a3a48a0'); f.addColorStop(1, '#3a3a4800'); g.globalAlpha = 1; g.fillStyle = f; g.fillRect(Math.min(x, x + d * 1.3), cy - 1, 1.3, rows + 2); g.strokeStyle = '#fff6dc'; g.lineWidth = 0.1; g.setLineDash([0.45, 0.35]); g.lineDashOffset = 0; g.beginPath(); g.moveTo(x, cy - 1); g.lineTo(x, cy + rows + 1); g.stroke(); g.setLineDash([]); noTail(g, x, cy + rows * 0.27, 0.85); }
+  g.globalAlpha = 1;
+}
+/** The sign: a tail spread like a sail, with a line through it */
+export function noTail(g, x, y, r) {
+  g.save(); g.translate(x, y); g.scale(r, r); g.fillStyle = '#3b2440'; blob(g, 0, 0, 1.12); g.fillStyle = '#fff6dc'; blob(g, 0, 0, 1); g.fillStyle = '#f0762e'; g.beginPath(); g.moveTo(-0.66, 0.12); g.quadraticCurveTo(-0.5, -0.56, 0, -0.56); g.quadraticCurveTo(0.5, -0.56, 0.66, 0.12); g.quadraticCurveTo(0.44, -0.08, 0.22, 0.1); g.quadraticCurveTo(0, -0.08, -0.22, 0.1); g.quadraticCurveTo(-0.44, -0.08, -0.66, 0.12); g.fill(); g.strokeStyle = '#c9531f'; g.lineWidth = 0.13; g.lineCap = 'round'; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, 0.52); g.stroke();
+  g.strokeStyle = '#e8483f'; g.lineWidth = 0.17; g.beginPath(); g.arc(0, 0, 0.86, 0, 7); g.stroke(); g.beginPath(); g.moveTo(-0.6, -0.6); g.lineTo(0.6, 0.6); g.stroke(); g.restore();
+}
 /** Air that's moving, drawn behind the ground */
 export function winds(g, v) {
   const { s, L, t, time, dt, cx, cy, cols, rows } = v;
   for (const W of L.winds) {
     if (W.x1 < cx || W.x0 > cx + cols) continue; const wide = W.x1 - W.x0;
-    if (W.still) { const f = g.createLinearGradient(W.x0, 0, W.x1, 0), e = Math.min(0.45, 2.5 / wide); f.addColorStop(0, '#5b5f6e00'); f.addColorStop(e, '#5b5f6e70'); f.addColorStop(1 - e, '#5b5f6e70'); f.addColorStop(1, '#5b5f6e00'); g.fillStyle = f; g.fillRect(W.x0, cy - 1, wide, rows + 2); for (let i = 0; i < wide * 1.6; i++) { const x = W.x0 + ((i * 0.618) % 1) * wide, y = cy + (((i * 0.377 + time * 0.012) % 1) * rows); g.globalAlpha = 0.5; g.fillStyle = '#c9c5bd'; blob(g, x, y, 0.045); } g.globalAlpha = 1; continue; }
+    if (W.still) { stillAir(g, W, v); continue; }
     if (W.up) {
       const on = blowing(s, W), soon = W.every && !on && (s.t + (W.late || 0)) % W.every > W.every - 36; W.see ??= on ? 1 : 0; W.see += ((on ? 1 : soon ? 0.25 : 0) - W.see) * Math.min(1, dt * 7); const A = W.see, H = W.y1 - W.y0, c = W.sun ? '#ffd98a' : '#ffffff';
       if (W.sun) vent(g, W, A, on, v);
@@ -55,9 +67,10 @@ export function special(g, q, x, y, v) {
 function sand(g, x, y, v) { const { s, t, time } = v, top = tile(s, x, y - 1) !== T.sand, c = mix(t.cap, '#7a4a2a', 0.22), w = (X) => y + 0.12 + Math.sin(X * 2.1 + time * 1.5) * 0.045; g.fillStyle = c; if (top) { g.beginPath(); g.moveTo(x - 0.01, y + 1.01); for (let k = 0; k <= 4; k++) g.lineTo(x - 0.01 + k * 0.255, w(x + k * 0.25)); g.lineTo(x + 1.01, y + 1.01); g.fill(); g.strokeStyle = t.shine; g.lineWidth = 0.05; g.beginPath(); for (let k = 0; k <= 4; k++) g.lineTo(x + k * 0.25, w(x + k * 0.25)); g.stroke(); } else g.fillRect(x - 0.01, y - 0.01, 1.02, 1.02); g.strokeStyle = mix(c, '#4a2418', 0.3); g.lineWidth = 0.05; g.globalAlpha = 0.6; for (let k = 0; k < 2; k++) { const p = (time * 0.18 + k * 0.5 + x * 0.37) % 1, X = x + 0.25 + k * 0.42; g.beginPath(); g.ellipse(X, y + 0.35 + p * 0.5, 0.16 * (1 - p * 0.5), 0.05, 0, 0, 7); g.stroke(); } g.globalAlpha = 1; }
 
 /** Everything that goes in front of the fox and the ground */
-let shade = null;
+let shade = null, limp = 0;
 export function front(g, v, fx, fy) {
   const { s, L, t, time, dt, cx, cy, cols, rows, S } = v;
+  limp = Math.max(0, Math.min(1, limp + (s.still && !s.ground && s.held && s.vy > 0 && !s.out ? dt * 9 : -dt * 4))); if (limp > 0) { g.globalAlpha = limp; noTail(g, fx, fy - 1.9 + Math.sin(time * 22) * 0.03, 0.42); g.globalAlpha = 1; } // trying to glide where you can't
   if (s.sink > 0.05) { const r = Math.floor(s.y - 0.02); for (let x = Math.floor(s.x) - 1; x <= Math.floor(s.x) + 1; x++) for (let y = r - 1; y <= r + 1; y++) if (tile(s, x, y) === T.sand) sand(g, x, y, v); }
   if (s.sea != null) { const top = s.sea, wave = (x) => top + Math.sin(x * 1.3 + time * 2.2) * 0.07 + Math.sin(x * 0.6 - time * 1.4) * 0.06, [a, b] = t.water || ['#36bcc4', '#0f6284'], f = g.createLinearGradient(0, top, 0, s.H + 2); f.addColorStop(0, a + '9c'); f.addColorStop(0.5, b + 'c4'); f.addColorStop(1, b); g.fillStyle = f; const x0 = Math.floor(cx) - 1, x1 = cx + cols + 1, end = Math.max(s.H + 7, cy + rows + 1); g.beginPath(); g.moveTo(x0, end); for (let x = x0; x <= x1; x += 0.25) g.lineTo(x, wave(x)); g.lineTo(x1, end); g.fill(); g.strokeStyle = '#eafffb'; g.lineWidth = 0.1; g.beginPath(); for (let x = x0; x <= x1; x += 0.25) g.lineTo(x, wave(x)); g.stroke(); }
   if (L.clouds) { const q = L.clouds, all = q.wide + q.gap, off = (q.speed * s.t) / 60 + (q.from || 0); for (let n = Math.floor((cx - off) / all) - 1; n * all + off < cx + cols + 2; n++) { const x = n * all + off, w = q.wide; if (x + w < cx - 2) continue; const f = g.createLinearGradient(x - 0.8, 0, x + w + 0.8, 0); f.addColorStop(0, '#1b1a4800'); f.addColorStop(0.09, '#1b1a4852'); f.addColorStop(0.91, '#1b1a4852'); f.addColorStop(1, '#1b1a4800'); g.fillStyle = f; g.fillRect(x - 0.8, cy - 1, w + 1.6, rows + 2); g.fillStyle = '#6a6488e0'; const y = cy + 0.2; for (let k = 0; k < 6; k++) blob(g, x + ((k + 0.5) / 6) * w, y + (k % 2) * 0.25, w * 0.13, 0.55); g.fillStyle = '#f4ecf6e0'; for (let k = 0; k < 6; k++) blob(g, x + ((k + 0.5) / 6) * w, y - 0.35 + (k % 2) * 0.25, w * 0.125, 0.55); } }

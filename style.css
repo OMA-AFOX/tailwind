@@ -29,3 +29,14 @@ body:has(#savecard:not([hidden])) .corner { display: none; } #savecard { z-index
 #kit { display: flex; flex-wrap: wrap; gap: 8px; } #kit button { border: 2px solid var(--ink); background: none; border-radius: 9px; padding: 8px 13px; font-size: 15px; } #kit [aria-pressed="true"] { background: #ffc928; border-color: #ffc928; }
 @media (max-width: 520px) { #worlds :is(button, .far) { font-size: 16px; } #chartcard { padding: 18px; } }
 #chartcard { z-index: 5; } @media (max-aspect-ratio: 9/10) { #ending { padding: 18px 20px; } #ending h2 { font-size: 32px; } #ending p { font-size: 16px; margin: 7px 0; } #ending ul { margin: 10px 0; } #ehint { font-size: 15px !important; } }
+
+/* Hard mode: chosen above the map card, and marked with a red star once beaten */
+#modes { position: absolute; left: 0; top: -44px; margin: 0; display: flex; background: var(--ink); border-radius: 9px; padding: 3px; } #modes button { display: flex; align-items: center; gap: 7px; border: 0; border-radius: 7px; padding: 4px 13px; background: none; color: #fff; font: 700 15px/1.4 var(--font); } #modes button:hover { background: #57385e; } #modes [aria-pressed="true"] { background: var(--cream); color: var(--ink); } #modes [data-hard="1"][aria-pressed="true"] { background: var(--red); color: #fff; }
+#modes i { width: 15px; height: 15px; background: #ffd23f; clip-path: polygon(50% 0, 64% 34%, 100% 36%, 72% 59%, 82% 95%, 50% 75%, 18% 95%, 28% 59%, 0 36%, 36% 34%); } #mapcard.tough { box-shadow: 0 6px 0 #a42c2a; } #mapcard.tough #time { color: #a42c2a; }
+#tag { display: none; font: 800 15px/1 var(--font); color: #fff; background: var(--red); border-radius: 6px; padding: 5px 9px; margin-left: -8px; } .hard #tag { display: block; } #finish #funlock { font-size: 15.5px; margin: -8px 0 20px; color: #7b617c; }
+@media (max-width: 640px) { #tag { font-size: 13px; padding: 4px 7px; margin-left: -4px; } #modes { top: -86px; } }
+
+/* The film at the end */
+#tale { position: fixed; z-index: 3; left: 50%; bottom: clamp(26px, 7vh, 70px); transform: translate(-50%, 10px); margin: 0; width: max-content; max-width: min(90vw, 26em); text-align: center; text-wrap: balance; font-size: clamp(19px, 2.1vw, 27px); font-weight: 800; line-height: 1.3; color: #fff; background: #3b2440d9; padding: 10px 22px 12px; border-radius: 12px; opacity: 0; transition: .5s; pointer-events: none; } #tale.on { opacity: 1; transform: translate(-50%, 0); }
+#skip { position: fixed; z-index: 4; right: 14px; top: max(12px, env(safe-area-inset-top)); font: 700 15px var(--font); background: #fff6dce6; border: 0; border-radius: 8px; padding: 9px 15px; } #skip:hover { background: #fff; } body[data-mode="tale"] :is(.home, #tools) { display: none; } body[data-mode="tale"] #banner { top: 3.5%; font-size: clamp(28px, 4vw, 46px); }
+@media (max-aspect-ratio: 9/10) { body[data-mode="tale"] #banner { top: 9%; } }

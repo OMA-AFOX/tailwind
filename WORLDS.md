@@ -22,7 +22,7 @@ For whoever picks this up next, person or AI. All seven worlds are built: 56 lev
 | 6 | The Islands in the Sky | Falling islands, wind that changes direction, lightning | A chase, with a storm behind you | Cloud boots |
 | 7 | The Nest | Everything so far, and still air where your tail catches nothing | Three fights in a row | The Crow King's crown |
 
-The story ends in his nest. There's a chick in it that has never flown, because no wind has ever blown that far. That's why he took it.
+The story ends in his nest. There's a chick in it that has never flown, because no wind has ever blown that far. That's why he took it. You leave them some of it, he says thank you, and he flies you home over all the worlds (`finale.js`).
 
 Rewards are only for show. They never change how the fox moves, so best times stay fair. Keep it that way.
 
@@ -46,6 +46,8 @@ Rewards are only for show. They never change how the fox moves, so best times st
 - **Old saves and links must open.** Save codes from before World 2 have eight levels and no `w` at the front.
 - **You can always get back from a feather** without losing a heart. `test/finish-a.test.mjs` and `finish-b` check it.
 - **Nobody restarts under water.** Starts and checkpoints have to be above high tide.
+- **Hard mode is the same level with harsher rules**, never a different level: three hearts, nothing gives them back, no checkpoints. `begin(level, true)`.
+- **Nothing goes above the top of a level.** Anything placed there is dropped, and a feather there can't be seen. `test/hard.test.mjs` checks.
 - A ledge placed `up` 3 is the highest you can reach from the ground with one jump, because its top is a tile higher.
 - In World 5, every timing is in beats. The city's tune is 120 beats a minute, which is 30 steps of the game to a beat, and the other tunes for levels with a `beat()` are written at exactly that level's speed (`beat=` in `soundtrack/worlds.py`). If you change a level's beat, change its tune's and record it again.
 
@@ -55,7 +57,9 @@ Rewards are only for show. They never change how the fox moves, so best times st
 
 Average falls a level when this was written: World 1, 0.3. World 2, 1.5. World 3, 1.2. World 4, 1.9. World 5, 3 or so. World 6, about 6. World 7, about 3, although nothing in it can be glided past.
 
-Nobody has played Worlds 2 to 7 by hand yet. Arthur's thoughts on them come before anything in this file.
+`node bots.mjs feathers 47` goes for each feather from the checkpoint before it and counts the tries. Most take 1 or 2. Anything over about 5 was too hard for Arthur.
+
+Arthur finished all seven worlds with every feather on 25 December 2026, in 2 to 3 hours. He called it a good mix of challenge from World 5 onwards, and very satisfying to finish. Three things were unfair and have been fixed: a feather in 5-5 was above the top of the screen with its ledges missing, one in 6-7 was close to impossible and the level was the hardest in the game, and the still air in World 7 was too faint to notice before you fell. He finds normal mode easy, which is why there's a hard mode. Keep it off by default.
 
 ## Tests to run every time
 
