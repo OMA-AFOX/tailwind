@@ -76,6 +76,14 @@ GAMES = {
  A=('r D5 G5 Bb5 A5*2 F#5 D5 | F5*3 E5 D5*4 | r Eb5 G5 C6 Bb5*2 G5 Eb5 | A5*3 G#5 A5*2 r*2 | r D5 G5 Bb5 D6*2 Bb5 G5 | C#6*2 Bb5 G5 E5*4 | A5*2 C6 Eb6 D6 C6 A5 F#5 | G5*4 r*4',['Gm6','Bb7','Eb7','D7','Gm6','C#dim','D7','Gm6']),
  B=('F5*2 A5 C6 D6*2 C6 A5 | G5*2 Bb5 Eb6*3 r*2 | E5*2 G5 Bb5 C#6*2 Bb5 G5 | F5*2 A5 D6*3 r*2 | G5*2 Bb5 D6 F6*2 D6 Bb5 | E6*3 Eb6 D6*2 C#6*2 | C6*2 A5 F#5 A5*2 C6*2 | Eb6*2 D6 C6 Bb5 A5 G5 F#5',['F7','Eb6','A7','Dm','Gm7','A7','D7','D7'])),
   loop=['A',O('B',lead='vibes',style='two',drums='snap',answer='pizz'),O('A',lead='vibes',bars=(0,4),**{'with':'clarinet','with_octave':-1})]),
+ # A real foxtrot, slow-slow-quick-quick, for a father fox and a line of cubs in the snow. G major
+ 'foxtrot': dict(bpm=126, steps=8, beat_steps=2, lead='clarinet', comp='pizz', style='trot', last='G6', swing=0.3, swing_steps=1, room=1.7, bass_vol=0.5, comp_vol=0.2, crash=False,
+  bassline=dict(trot=[(0, 0, 2), (4, 2, 2)], stride=[(0, 0, 2), (2, 1, 2), (4, 2, 2), (6, 'to', 2)]), stabs=dict(trot=[(2, 1), (6, 1)], stride=[(2, 1), (6, 1)]),
+  drums=dict(main=dict(jingle='x.o.x.o.', brush='..x...x.', kick='x...x...'), more=dict(jingle='xoxoxoxo', brush='..x...xo', kick='x...x...', block='.....x.x')), fill=(['block', 'low'], [5, 6, 7]),
+  tunes=dict(
+   A=('D5*2 G5*2 B5 A5 G5*2 | E5*2 G5*2 E5*4 | C5*2 E5*2 A5 G5 E5*2 | F#5*2 A5*2 D5*4 | D5*2 G5*2 B5 A5 G5*2 | B5*2 G#5*2 E5*4 | A5*2 C6 A5 F#5*2 D5 F#5 | G5*4 r*4', ['G6', 'Em', 'Am7', 'D7', 'G6', 'E7', 'D7', 'G6']),
+   B=('E5 G5 C6*2 E6*2 C6*2 | D6 B5 G5*2 B5*4 | C6 A5 E5*2 A5*2 C6*2 | B5*4 G5*4 | E5 G5 C6*2 E6*2 C6*2 | D6 B5 G5*2 E5*4 | C#5*2 E5*2 A5*2 G5 E5 | F#5*2 A5*2 C6*2 A5 F#5', ['C6', 'G6', 'Am', 'Em', 'C6', 'G6', 'A7', 'D7'])),
+  loop=['A', O('A', lead='pluck', answer='bells', **{'with': 'box', 'with_octave': 1}), O('B', lead='whistle', style='stride', drums='more', octave=-1), O('A', lead='clarinet', drums='more', **{'with': 'bells'})]),
 }
 FILE = {'crows-deck': 'table.mp3'}
 def check(id, T):  # long notes that sit a semitone above a note of the chord sound wrong
