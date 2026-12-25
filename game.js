@@ -1,9 +1,9 @@
 // The rules of Tailwind, with no pictures or sound. One step is a sixtieth of a second and distances are in tiles.
 // x is the fox's middle and y is her feet. y goes down, like the rows of the level.
-export const DT = 1 / 60, VERSION = 1; // change VERSION when a run played before would no longer turn out the same
+export const DT = 1 / 60, VERSIONS = [1, 2, 2, 2, 2, 2, 2]; // one for each world: change it when a run played there before would no longer turn out the same
 /** Sine from plain sums, because browsers round their own slightly differently and a run has to play back the same everywhere */
 const cos = (a) => sin(a + 1.5707963267948966), TURN = 6.283185307179586, sin = (a) => { a -= Math.floor(a / TURN + 0.5) * TURN; if (a > TURN / 4) a = TURN / 2 - a; else if (a < -TURN / 4) a = -TURN / 2 - a; const q = a * a; return a * (1 - (q / 6) * (1 - (q / 20) * (1 - (q / 42) * (1 - (q / 72) * (1 - (q / 110) * (1 - (q / 156) * (1 - q / 210))))))); };
-export const MOVE = { speed: 7.4, ground: 48, air: 34, stop: 52, iceGo: 15, iceStop: 5, jump: 18.7, up: 42, down: 64, fall: 19, glideFall: 2.3, glideTime: 66, spring: 25, bounce: 12.5, coyote: 6, buffer: 8, half: 0.36, tall: 0.86 };
+export const MOVE = { speed: 7.4, ground: 48, air: 34, stop: 52, iceGo: 15, iceStop: 5, jump: 18.7, up: 42, down: 64, fall: 19, glideFall: 2.3, glideTime: 66, spring: 25, bounce: 12.5, puff: 21.5, coyote: 6, buffer: 8, half: 0.36, tall: 0.86 };
 const c = (s) => s.charCodeAt(0), T = { air: 0, ground: c('#'), ice: c('i'), box: c('Q'), used: c('U'), plank: c('='), crumble: c('c'), thorn: c('^'), water: c('~'), spring: c('S'), seed: c('o'), sand: c('q'), beltR: c('>'), beltL: c('<'), tick: c('A'), tock: c('B'), moon: c('m'), lantern: c('L'), gate: c('D') };
 export const TILE = T;
 const solid = (t) => t === T.ground || t === T.ice || t === T.box || t === T.used || t === T.beltR || t === T.beltL || t === T.gate, near = (a, b, d) => Math.abs(a - b) < d;
@@ -122,7 +122,7 @@ function foes(s) {
     if (f.kind === 'beetle' || f.kind === 'hedgehog') { const next = f.x + f.vx * DT, k = Math.floor(next + Math.sign(f.vx) * 0.42), r = Math.floor(f.y + 0.02), under = tile(s, k, r); if (solid(tile(s, k, r - 1)) || !(solid(under) || under === T.plank) || [T.thorn, T.spring].includes(tile(s, k, r - 1))) f.vx *= -1; else f.x = next; if (f.kind === 'hedgehog') stomp = false; }
     else if (f.kind === 'frog') { const beat = f.clock % 96; if (beat === 60) { f.vy = -14.5; f.dir = s.x > f.x ? 1 : -1; } if (f.vy || f.y < f.y0) { f.y += f.vy * DT; f.vy += 42 * DT; const x = f.x + (f.dir || 0) * 1.7 * DT; if (near(x, f.x0, 1.6)) f.x = x; if (f.y >= f.y0) { f.y = f.y0; f.vy = 0; } } }
     else if (f.kind === 'crow') { const q = f.clock / 60; f.px = f.x; f.x = f.x0 + sin(q * 1.1) * 2.6; f.y = f.y0 + sin(q * 2.2) * 0.7; }
-    else if (EXTRA[f.kind]) { const q = EXTRA[f.kind](s, f); if (!q) continue; high = q.high; wide = q.wide; stomp = q.stomp; if (q.long && !s.out && !s.won && near(f.x, s.x, wide + M.half) && s.y > f.y - high && s.y - M.tall < f.y) { harm(s, f.x); continue; } }
+    else if (EXTRA[f.kind]) { const q = EXTRA[f.kind](s, f); if (!q) continue; high = q.high; wide = q.wide; stomp = q.stomp; if (q.soft) sharp = false; if (q.long && !s.out && !s.won && near(f.x, s.x, wide + M.half) && s.y > f.y - high && s.y - M.tall < f.y) { harm(s, f.x); continue; } }
     else if (f.kind === 'icicle') { stomp = false; wide = 0.25; high = 0.9; if (!f.shake) { if (near(f.x, s.x, 1.5) && s.y > f.y && s.y < f.y + 11 && !s.out) { f.shake = 1; s.news.push({ kind: 'creak', x: f.x, y: f.y }); } } else if (f.shake < 24) f.shake++; else { f.vy = Math.min(16, f.vy + 40 * DT); f.y += f.vy * DT; if (solid(tile(s, Math.floor(f.x), Math.floor(f.y))) || f.y > s.H + 2) { f.dead = 200; s.news.push({ kind: 'shatter', x: f.x, y: f.y }); continue; } } }
     else if (f.kind === 'wave') { f.x += f.vx * DT; stomp = false; high = 0.55; wide = 0.3; if (--f.life <= 0) { f.dead = 200; continue; } }
     else if (f.kind === 'king') { if (f.style) STYLES[f.style](s, f); else king(s, f); high = f.high || 1.7; wide = f.wide || 1.05; stomp = f.mode === 'stuck'; sharp = ['dive', 'aim', 'hover', 'swoop', 'march', 'skim'].includes(f.mode); }
@@ -130,16 +130,56 @@ function foes(s) {
     if (near(f.x, s.x, wide + M.half) && s.y > f.y - high && s.y - M.tall < f.y) {
       if (stomp && s.vy > 0 && !s.ground && s.y - s.vy * DT * 2.5 < f.y - high * 0.45) {
         s.vy = -M.bounce; s.y = f.y - high; s.glide = M.glideTime; s.rising = true; if (s.held) { s.vy = -M.jump * 0.92; }
-        if (f.kind === 'king') { f.hp--; f.mode = 'rise'; f.clock = 0; s.news.push({ kind: 'king', hp: f.hp, x: f.x, y: f.y - 1 }); if (f.style === 'dark') { s.lit = 0; s.dim = 150; } if (!f.hp) { f.dead = 1; f.vy = -9; for (let i = 0; i < s.grid.length; i++) if (s.grid[i] === T.gate && near(i % s.W, f.to, 14)) s.grid[i] = T.air; for (const w of s.foes) if (w.kind === 'wave' || w.kind === 'dart') w.dead = 200; } } else { f.dead = 1; f.vy = -3; s.news.push({ kind: 'stomp', x: f.x, y: f.y }); }
+        if (f.kind === 'king') { f.hp--; f.mode = 'rise'; f.clock = 0; s.news.push({ kind: 'king', hp: f.hp, x: f.x, y: f.y - 1 }); if (f.style === 'dark') { s.lit = 0; s.dim = 150; } if (!f.hp) { f.dead = 1; f.vy = -9; for (let i = 0; i < s.grid.length; i++) if (s.grid[i] === T.gate && near(i % s.W, f.to, 14)) s.grid[i] = T.air; for (const w of s.foes) if (w.kind === 'wave' || w.kind === 'dart') w.dead = 200; } } else if (f.armour) { f.armour--; f.stun = 34; s.news.push({ kind: 'clonk', x: f.x, y: f.y - high }); } else { f.dead = 1; f.vy = -3; if (f.kind === 'sheep') { s.vy = -M.puff; s.flung = true; } s.news.push({ kind: f.kind === 'sheep' ? 'boing' : 'stomp', x: f.x, y: f.y }); }
       } else if (sharp) harm(s, f.x);
     }
   }
   if (s.fresh?.length) { s.foes.push(...s.fresh); s.fresh = null; }
 }
+/** Takes a walker one step along its ground. Returns false, and turns it round, where the ground runs out or something's in the way */
+function stroll(s, f, v, reach = 0.42) { const next = f.x + v * DT, k = Math.floor(next + Math.sign(v) * reach), r = Math.floor(f.y + 0.02), under = tile(s, k, r), ahead = tile(s, k, r - 1); if (solid(ahead) || !(solid(under) || under === T.plank) || ahead === T.thorn || ahead === T.spring) { f.vx = -Math.abs(f.vx) * Math.sign(v); return false; } f.x = next; return true; }
+const sees = (s, f, far, up = 1.6) => near(f.x, s.x, far) && near(f.y, s.y, up) && !s.out && !s.won;
 /** Creatures from World 2 onwards. Each moves itself and says how big it is, and whether you can land on it */
 const EXTRA = {
   // scuttles in bursts and stops to look about
   crab(s, f) { const go = f.clock % 110 < 72; if (go) { const next = f.x + f.vx * DT, k = Math.floor(next + Math.sign(f.vx) * 0.45), r = Math.floor(f.y + 0.02), under = tile(s, k, r); if (solid(tile(s, k, r - 1)) || !(solid(under) || under === T.plank) || tile(s, k, r - 1) === T.thorn) f.vx *= -1; else f.x = next; } return { high: 0.6, wide: 0.5, stomp: true }; },
+  // World 2: a sea urchin, creeping along. All spikes
+  urchin(s, f) { stroll(s, f, f.vx); return { high: 0.72, wide: 0.4, stomp: false }; },
+  // World 3: an armadillo. When it sees you it curls up, waits a moment, and rolls at you. Then it's too dizzy to do it again for a bit
+  armadillo(s, f) {
+    f.mode ||= 'walk'; f.n = (f.n || 0) + 1; const turn = (m) => { f.mode = m; f.n = 0; };
+    if (f.mode === 'walk') { stroll(s, f, f.vx); if (sees(s, f, 7) && f.n > 40) { turn('curl'); f.vx = Math.abs(f.vx) * (s.x > f.x ? 1 : -1); s.news.push({ kind: 'creak', x: f.x, y: f.y }); } }
+    else if (f.mode === 'curl') { if (f.n > 32) turn('roll'); }
+    else if (f.mode === 'roll') { const v = Math.sign(f.vx) * Math.min(6, 2 + f.n * 0.16); f.spin = (f.spin || 0) + v * DT; if (!stroll(s, f, v) || f.n > 84) turn('dizzy'); }
+    else if (f.n > 80) turn('walk');
+    return { high: 0.66, wide: 0.42, stomp: true, soft: f.mode === 'dizzy' };
+  },
+  // World 3: a scorpion. It stops and lifts its tail, then darts forward
+  scorpion(s, f) {
+    f.n = (f.n || 0) + 1; if (!f.sting) { stroll(s, f, f.vx); if (sees(s, f, 3.6) && f.n > 70) { f.sting = 1; f.vx = Math.abs(f.vx) * (s.x > f.x ? 1 : -1); s.news.push({ kind: 'creak', x: f.x, y: f.y }); } }
+    else { f.sting++; if (f.sting > 34 && f.sting < 50 && !stroll(s, f, Math.sign(f.vx) * 6)) f.sting = 50; if (f.sting > 74) { f.sting = 0; f.n = 0; } }
+    return { high: 0.7, wide: 0.46, stomp: false };
+  },
+  // World 4: looks like any other mushroom until you come close. Then it gets up and follows you about
+  toadstool(s, f) {
+    f.up ||= 0; if (sees(s, f, f.up ? 9 : 3.4, 3)) { if (!f.up) s.news.push({ kind: 'creak', x: f.x, y: f.y }); f.up = Math.min(40, f.up + 1); } else if (f.up) f.up = f.up > 40 ? 40 : f.up - 0.25; if (f.up < 0.3) f.up = 0;
+    if (f.up >= 28) { if (f.clock % 50 === 0 && !near(f.x, s.x, 0.6)) f.vx = Math.abs(f.vx) * (s.x > f.x ? 1 : -1); stroll(s, f, f.vx); }
+    return { high: 0.72, wide: 0.42, stomp: true, soft: f.up < 24 };
+  },
+  // World 4: a chestnut burr, rolling to and fro. It slows before it turns
+  burr(s, f) { f.go = f.go == null ? f.vx : f.go + clamp(f.vx - f.go, -0.09, 0.09); if (!stroll(s, f, f.go)) f.go = 0; f.spin = (f.spin || 0) + f.go * DT; return { high: 0.66, wide: 0.4, stomp: false }; },
+  // World 5: a clockwork mouse, which runs on two beats and winds itself up on the next two
+  windup(s, f) { const n = s.level.beat, q = (s.t % (n * 4)) / n; f.go = q < 2; if (f.go) stroll(s, f, f.vx, 0.45); return { high: 0.62, wide: 0.46, stomp: true }; },
+  // World 5: a saw on a track. It crawls for two beats and races for two
+  saw(s, f) { const n = s.level.beat, q = (s.t % (n * 4)) / n, v = Math.sign(f.vx) * (q < 2 ? 1 : 3.4); stroll(s, f, v); f.fast = q >= 2; f.spin = (f.spin || 0) + v * DT * 2; return { high: 0.6, wide: 0.42, stomp: false }; },
+  // World 6: a sheep made of cloud. Land on it and it goes off like a spring
+  sheep(s, f) { stroll(s, f, f.vx); return { high: 0.74, wide: 0.5, stomp: true }; },
+  // World 6: a scrap of storm. It flickers, then crackles, and then it's bigger than it looks
+  sparky(s, f) { const q = f.clock % 170; f.soon = q >= 80 && q < 112; f.on = q >= 112; stroll(s, f, f.vx); if (q === 112 && near(f.x, s.x, 10)) s.news.push({ kind: 'crackle', x: f.x, y: f.y }); return { high: f.on ? 1.05 : 0.6, wide: f.on ? 0.68 : 0.42, stomp: false }; },
+  // World 7: a young crow in a helmet. The first landing knocks it off. Then he's cross
+  guard(s, f) { if (f.stun) { f.stun--; if (!f.stun) f.vx = 3.6 * (s.x > f.x ? 1 : -1); } else { if (!f.armour && f.clock % 60 === 0 && !near(f.x, s.x, 1)) f.vx = Math.abs(f.vx) * (s.x > f.x ? 1 : -1); stroll(s, f, f.vx); } return { high: f.armour ? 0.86 : 0.7, wide: 0.42, stomp: true, soft: !!f.stun }; },
+  // World 7: a bramble that has learnt to walk
+  bramble(s, f) { stroll(s, f, f.vx); return { high: 0.98, wide: 0.42, stomp: false }; },
   // leaps out of the water, or out of a pit
   fish(s, f) { const top = s.sea != null ? Math.min(f.y0, s.sea + 0.6) : f.y0, q = f.clock % 130; if (q === 0) { f.vy = -f.leap; f.y = top; f.up = true; s.news.push({ kind: 'plop', x: f.x, y: top }); } if (f.up) { f.y += f.vy * DT; f.vy += 30 * DT; if (f.vy > 0 && f.y > top) f.up = false; } else { f.y = top + 1.4; return null; } return { high: 0.7, wide: 0.36, stomp: true }; },
   // waits up high, then swoops down in a curve towards you

@@ -37,16 +37,17 @@ Rewards are only for show. They never change how the fox moves, so best times st
 | What the new places, creatures and weather look like | `THEMES` in `world.js`, `creatures.js`, `effects.js` |
 | Maps | `map.js` for World 1, `isles.js` for the rest |
 | The little moving landmark beside each level on the maps, hinting at what's in it | `landmarks.js` |
-| Which tune plays where | `SHARE` in `sound.js` |
+| Which tune plays where | `LEVEL` in `sound.js`, one for each level |
+| Which creatures live in which world | `casts.js`. No world borrows another's |
 
 ## Rules worth keeping
 
-- **Never change how World 1 plays.** `test/world1.json` holds 48 runs recorded before the other worlds existed, and `test/world1.test.mjs` checks they still turn out the same. If a change to the rules is needed anyway, raise `VERSION` in `game.js`.
+- **Never change how World 1 plays.** `test/world1.json` holds 48 runs recorded before the other worlds existed, and `test/world1.test.mjs` checks they still turn out the same. If a change to the rules is needed anyway, raise World 1's number in `VERSIONS` in `game.js`. The other worlds have a number each too.
 - **Old saves and links must open.** Save codes from before World 2 have eight levels and no `w` at the front.
 - **You can always get back from a feather** without losing a heart. `test/finish-a.test.mjs` and `finish-b` check it.
 - **Nobody restarts under water.** Starts and checkpoints have to be above high tide.
 - A ledge placed `up` 3 is the highest you can reach from the ground with one jump, because its top is a tile higher.
-- In World 5, every timing is in beats. The city's tune is 120 beats a minute, which is 30 steps of the game to a beat, and the game plays it faster or slower to match a level's `beat()`.
+- In World 5, every timing is in beats. The city's tune is 120 beats a minute, which is 30 steps of the game to a beat, and the other tunes for levels with a `beat()` are written at exactly that level's speed (`beat=` in `soundtrack/worlds.py`). If you change a level's beat, change its tune's and record it again.
 
 ## Measuring how hard a level is
 

@@ -1,21 +1,21 @@
-// World 3: the desert. Hot air rises here, but only where the sun is shining, and the clouds never stop moving.
+// World 3: the desert. Vents blow hot air, but only while the sun is on them. Levels with clouds have shadows that switch them off. Quicksand Flats and The Buried City have no clouds, so their vents never stop.
 import { build } from '../build.js';
 
 export default [
   build('Sunrise Dunes', 'dunes', 25, (b) => {
-    b.clouds(9, 26, 2.2).g(15, 5).p(3, 0, 'P').p(8, 0, 'oo').say(8, 'Hot air rises in the sun. Under a cloud, it stops.').gap(5).heat(0, 5, -5, 9).p(2, 3, 'o').p(2, 6, 'o').g(9, 12).p(3, 0, 'ooo').p(6, 0, 'b').gap(10).arc(1, 2, 8, 2).g(8, 10).p(4, 0, 'h');
+    b.clouds(8, 26, 2.6, 9).g(19, 5).p(3, 0, 'P').p(8, 0, 'oo').say(6, 'Vents blow hot air while the sun is on them. It carries you up.').say(17, 'A cloud’s shadow turns a vent off. Wait for the sun, then hold jump.').gap(5).heat(0, 5, -5, 9).p(2, 3, 'o').p(2, 6, 'o').g(9, 12).p(3, 0, 'ooo').p(6, 0, 'b').say(1, 'Armadillos curl up, then roll at you. Hop over, or land on them.').gap(10).arc(1, 2, 8, 2).g(8, 10).p(4, 0, 'h');
     b.pit(7, 10).p(1, 2, 'ooooo').say(-4, 'Quicksand pulls you under. Keep jumping.').g(8, 10).p(4, 0, 'b').gap(13).heat(4, 4, -10, 4).p(5, 1, 'oo').p(5, 4, 'oo').p(8, -7, '===').p(9, -6, 'F').g(9, 13).p(3, 0, 'K').p(6, 3, 'Q').g(6, 9).p(3, 0, 'x').pit(6, 6).g(7, 6).p(3, 0, 'S');
     b.g(6, 12).p(2, 0, 'oo').gap(15).heat(2, 3, -12, 3).heat(10, 3, -12, 5).p(3, 2, 'o').p(11, 4, 'o').p(7, 3, 'w').g(8, 14).p(3, 0, 'h').p(1, 3, '==').p(5, 6, '==').p(5, 7, 'F').g(5, 10).g(14, 5).p(2, 0, 'b').p(5, 0, '^').p(9, 0, 'b').p(4, 3, 'QQ');
     b.gap(5).heat(0, 5, -5, 12).p(2, 6, 'oo').g(4, 14).gap(9).p(1, -6, '===').p(2, -5, 'F').heat(0, 9, -14, -1).g(8, 12).p(3, 0, 'b').pit(8, 9).p(1, 2, 'oooooo').g(18, 9).p(2, 0, 'ooo').p(10, 0, 'G');
   }),
   build('Cloud Shadows', 'dunes', 24, (b) => {
-    b.clouds(12, 16, 3).g(13, 6).p(3, 0, 'P').p(8, 0, 'oo').say(7, 'Watch the shadows. Go when the sun comes back.').gap(12).heat(1, 3, -6, 4).heat(8, 3, -6, 5).p(2, 2, 'o').p(9, 3, 'o').g(7, 9).p(4, 0, 'h').gap(5).heat(0, 5, -9, 10).p(2, 4, 'o').p(2, 8, 'o').g(6, 17).p(2, 0, 'ooo');
+    b.clouds(12, 16, 3).g(13, 6).p(3, 0, 'P').p(8, 0, 'oo').say(7, 'Watch the shadows. A vent glows when it’s safe to go.').gap(12).heat(1, 3, -6, 4).heat(8, 3, -6, 5).p(2, 2, 'o').p(9, 3, 'o').g(7, 9).p(4, 0, 'h').gap(5).heat(0, 5, -9, 10).p(2, 4, 'o').p(2, 8, 'o').g(6, 17).p(2, 0, 'ooo');
     b.gap(18).heat(5, 3, -17, -3).heat(12, 3, -17, -2).p(9, -2, 'd').p(6, -4, 'o').p(13, -3, 'o').p(8, -12, '===').p(9, -11, 'F').g(8, 13).p(3, 0, 'K').p(6, 0, 'b').pit(9, 10).p(4, 0, '=').p(1, 2, 'ooo').g(4, 10).g(13, 5).p(4, 0, 't').foe('tumble', 12, 0, { vx: -4.4, range: 11 }).p(3, 3, '==').p(8, 3, '==').p(3, 4, 'oo');
     b.g(4, 8).p(1, 0, 'S').g(6, 14).p(3, 0, 'x').gap(20).heat(2, 3, -14, 2).p(6, -3, '==').heat(10, 3, -14, 3).p(14, -1, '=').heat(16, 3, -14, 4).p(3, 1, 'o').p(11, 2, 'o').p(17, 3, 'o').p(8, 3, 'w').p(10, 5, 'F').g(7, 14).p(2, 3, 'QQQ').p(4, 0, 'h');
     b.g(5, 10).p(2, 0, '^^').pit(7, 6).p(3, 1, 'o').g(5, 6).p(2, 0, 'x').gap(9).heat(3, 3, -6, 11).p(4, 4, 'o').p(4, 8, 'o').p(0, 8, '===').p(1, 9, 'F').g(6, 15).gap(11).arc(0, 1, 11, 2).p(5, -2, 'cc').g(17, 11).p(2, 0, 'ooo').p(10, 0, 'G');
   }),
   build('Quicksand Flats', 'canyon', 18, (b) => {
-    b.clouds(10, 18, 3).g(12, 6).p(3, 0, 'P').p(8, 0, 'oo').pit(10, 6).p(1, 2, 'oooooooo').g(4, 6).p(1, 0, 'x').pit(6, 6).g(1, 6).pit(8, 6).orb(4, 2.6, 1.4, 2.6).p(1, 2, 'o').p(6, 2, 'o').g(7, 8).p(3, 0, 'h').g(3, 5).pit(12, 4).p(3, 2, 'cc').p(7, 3, 'cc').p(5, 5, 'w').p(10, 0, 'F').g(6, 7).p(3, 0, 'x');
+    b.g(12, 6).p(3, 0, 'P').p(8, 0, 'oo').pit(10, 6).p(1, 2, 'oooooooo').g(4, 6).p(1, 0, 'x').pit(6, 6).g(1, 6).pit(8, 6).orb(4, 2.6, 1.4, 2.6).p(1, 2, 'o').p(6, 2, 'o').g(7, 8).p(3, 0, 'h').g(3, 5).pit(12, 4).p(3, 2, 'cc').p(7, 3, 'cc').p(5, 5, 'w').p(10, 0, 'F').g(6, 7).p(3, 0, 'x');
     b.gap(9).p(3, -1, 'cc').p(4, 4, 'd').g(4, 8).pit(14, 5).p(2, 3, '=').p(6, 4, '=').p(10, 3, '=').p(6, 6, 'o').foe('tumble', 13, 0, { vx: -4, range: 12 }).g(8, 8).p(3, 0, 'K').p(6, 0, 'b').pit(8, 8).foe('orb', 4, 2.4, { r: 1.5, time: 2.8, phase: 0 }).g(3, 8).pit(8, 8).foe('orb', 4, 2.4, { r: 1.5, time: 2.8, phase: 0.5 }).g(6, 8).p(3, 0, 'h');
     b.g(3, 5).pit(9, 3).p(4, 0, 'F').p(3, 4, '===').g(3, 5).gap(4).heat(0, 4, -5, 8).p(1, 4, 'oo').g(5, 11).p(2, 0, 'x').pit(7, 11).p(3, 3, 'd').g(2, 11).gap(8).p(3, -1, 'cc').arc(0, 1, 8, 1).g(6, 9).p(2, 0, 'S').p(1, 7, '====').p(2, 8, 'oFo');
     b.pit(16, 7).p(3, 2, 'c').p(7, 0, '#').p(11, 2, 'c').foe('orb', 9.5, 2.6, { r: 1.4, time: 2.4, phase: 0 }).p(5, 4, 'd').p(7, 2, 'oo').foe('tumble', 15, 0, { vx: -4.6, range: 14 }).g(18, 8).p(2, 0, 'ooo').p(10, 0, 'G');
@@ -34,7 +34,7 @@ export default [
   }, 'i'),
   build('The Buried City', 'buried', 20, (b) => {
     const roof = (n, up, dx = 0) => b.wall(dx, up, n, 20);
-    b.clouds(12, 14, 3.4).g(12, 6); roof(12, 8); b.p(3, 0, 'P').p(8, 0, 'oo'); b.pit(9, 6); roof(9, 6); b.p(1, 2, 'ooo').p(6, 2, 'oo').p(4, 3, 'v'); b.g(6, 6); roof(6, 6); b.p(3, 0, 'h'); b.pit(13, 4); roof(13, 8); b.p(2, 2, 'cc').p(6, 3, 'cc').p(10, 2, 'cc').p(6, 5, 'oo').p(8, 0, 'F'); b.g(6, 6); roof(6, 6); b.p(3, 0, 'x');
+    b.g(12, 6); roof(12, 8); b.p(3, 0, 'P').p(8, 0, 'oo'); b.pit(9, 6); roof(9, 6); b.p(1, 2, 'ooo').p(6, 2, 'oo').p(4, 3, 'v'); b.g(6, 6); roof(6, 6); b.p(3, 0, 'h'); b.pit(13, 4); roof(13, 8); b.p(2, 2, 'cc').p(6, 3, 'cc').p(10, 2, 'cc').p(6, 5, 'oo').p(8, 0, 'F'); b.g(6, 6); roof(6, 6); b.p(3, 0, 'x');
     b.gap(10); roof(10, 14); b.heat(3, 4, -6, 9).p(3, 3, 'oo').p(3, 6, 'oo'); b.g(8, 13); roof(8, 7); b.p(3, 0, 'K').p(6, 0, 'x'); b.g(4, 9); roof(4, 10); b.pit(10, 5); roof(10, 13); b.p(1, 4, '==').p(6, 5, '==').p(7, 7, 'o').p(4, 2, 'v'); b.wall(4, 3, 2, 3); b.g(4, 6); roof(4, 12); b.p(1, 0, 'S'); b.g(7, 12); roof(7, 6); b.p(2, 0, '^').p(5, 0, 'h');
     b.gap(13); roof(13, 7); b.p(1, -1, 'cc').p(5, -2, 'cc').foe('orb', 7.5, 0.5, { r: 1.6, time: 2.4, phase: 0 }).p(9, -1, 'cc').p(5, 0, 'oo').p(9, 1, 'oo').p(5, -6, '===').p(5, -5, 'S').p(6, -5, 'F'); b.g(6, 10); roof(6, 6); b.p(2, 0, 'x').p(4, 0, 'x'); b.g(3, 7); roof(3, 9); b.pit(16, 4); roof(16, 12); b.p(3, 3, '=').p(6, 0, '#').p(9, 3, '=').p(12, 4, '=').foe('tumble', 15, 0, { vx: -4.6, range: 14 }).p(6, 3, 'o').p(9, 5, 'o').p(12, 6, 'o').p(7, 6, 'd');
     b.g(5, 8); roof(5, 8); b.p(2, 0, 'S').p(3, 7, 'F'); b.gap(9); roof(9, 10); b.heat(0, 9, -8, 3).p(3, 1, 'ooo').p(4, 4, 'w'); b.g(17, 9); roof(17, 9); b.p(2, 0, 'ooo').p(10, 0, 'G');

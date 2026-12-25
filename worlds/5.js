@@ -3,7 +3,7 @@ import { build } from '../build.js';
 
 export default [
   build('Tick Tock', 'brass', 20, (b) => {
-    b.beat(30).g(13, 6).p(3, 0, 'P').p(8, 0, 'oo').say(7, 'Red and blue ledges take turns. Listen for the beat.').gap(12).p(1, 0, 'AAA').p(5, 0, 'BBB').p(9, 0, 'AAA').p(5, 2, 'ooo').g(8, 6).p(4, 0, 'b').g(5, 9).p(2, 0, 'x').gap(13).p(1, 0, 'AA').p(4, 1, 'BB').p(7, 2, 'AA').p(10, 1, 'BB').p(4, 3, 'oo').p(10, 3, 'oo').g(7, 10).p(3, 0, 'b');
+    b.beat(30).g(13, 6).p(3, 0, 'P').p(8, 0, 'oo').say(7, 'Red and blue ledges take turns. Listen for the beat.').gap(12).p(1, 0, 'AAA').p(5, 0, 'BBB').p(9, 0, 'AAA').p(5, 2, 'ooo').g(8, 6).p(4, 0, 'b').say(1, 'Clockwork mice run for two beats, then wind up for two.').g(5, 9).p(2, 0, 'x').gap(13).p(1, 0, 'AA').p(4, 1, 'BB').p(7, 2, 'AA').p(10, 1, 'BB').p(4, 3, 'oo').p(10, 3, 'oo').g(7, 10).p(3, 0, 'b');
     b.g(4, 7).g(14, 4).press(4, 4, 3.8, 0).press(9, 4, 3.8, 2).p(1, 0, 'oo').p(6, 0, 'oo').p(12, 0, 'x').say(0, 'Crushers wait at the top. That’s the time to run.').g(5, 7).p(2, 0, 'S').p(1, 7, 'AA').p(3, 10, 'BB').p(3, 11, 'F').g(8, 10).p(3, 0, 'K').p(5, 3, 'Q').gap(15).p(1, 1, 'BBB').p(5, 2, 'AAA').p(9, 1, 'BBB').p(13, 0, 'AA').p(7, -6, '===').p(7, -5, 'S').p(8, -5, 'F').p(5, 4, 'ooo');
     b.g(10, 10).wall(1, -1, 7, 1, '>').p(8, 0, 'h').p(3, 2, 'oooo').g(4, 7).g(12, 4).press(3, 4, 3.8, 0).press(6, 4, 3.8, 1).press(9, 4, 3.8, 2).p(1, 2, 'o').g(6, 7).p(3, 0, 'x').gap(14).p(1, 0, 'AA').p(4, 0, 'A').p(6, 1, 'BB').p(9, 1, 'B').p(11, 2, 'AA').p(6, 6, 'BB').p(6, 7, 'F').p(3, 3, 'AA');
     b.g(8, 9).p(3, 0, 'h').p(5, 3, 'QQ').gap(10).p(1, 0, 'BB').p(5, 0, 'AA').p(8, 0, 'B').g(18, 8).p(2, 0, 'ooo').p(10, 0, 'G');

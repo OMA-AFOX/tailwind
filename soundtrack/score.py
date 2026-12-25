@@ -124,7 +124,7 @@ TRACKS = [
 
  # ---- Worlds 2 to 7 ----
  # A hornpipe for low tide
- dict(id='shore', name='Low Water', note='The Drowned Castle', feel='Hornpipe', bpm=132, steps=8, beat_steps=2, lead='whistle', comp='pluck', style='jig', last='D', swing=0.2, swing_steps=1, room=1.5, strum=0.012, comp_vol=0.2, pad=0.04,
+ dict(id='shore', name='Low Water', note='Level 2-1', feel='Hornpipe', bpm=132, steps=8, beat_steps=2, lead='whistle', comp='pluck', style='jig', last='D', swing=0.2, swing_steps=1, room=1.5, strum=0.012, comp_vol=0.2, pad=0.04,
   bassline=dict(jig=[(0, 0, 2), (4, 2, 2), (7, 'to', 1)], row=[(0, 0, 2), (2, 2, 1), (4, 0, 2), (6, 2, 1)]), stabs=dict(jig=[(2, 1), (6, 1)], row=[(2, 1), (3, 1), (6, 1), (7, 1)]),
   drums=dict(main=dict(kick='x...x...', tamb='..x...x.', shaker='xoxoxoxo'), deck=dict(kick='x...x.x.', clap='..x...x.', tamb='xoxxxoxx', block='x..x..x.')), fill=(['snare', 'tom'], [4, 5, 6, 7]),
   tunes=dict(
@@ -143,7 +143,7 @@ TRACKS = [
   form=[O('A', lead=None, no_drums=True), 'A', O('B', lead='flute', style='swell', drums='swell'), O('A', lead='clarinet', answer='box'), O('B', lead='strings', style='swell', drums='swell', vol=1.7, answer='vibes'), 'A'],
   loop=['A', O('B', lead='flute', style='swell', drums='swell'), O('A', lead='clarinet', answer='box'), O('B', lead='strings', style='swell', drums='swell', vol=1.7, answer='vibes')]),
  # A slinky scale and a hand drum
- dict(id='dunes', name='Hot Air', note='The Glass Desert', feel='Desert groove', bpm=112, steps=16, beat_steps=4, lead='clarinet', comp='pizz', style='sway', last='E', low='bass', bass_vol=0.4, comp_vol=0.18, room=1.7, pad=0.05,
+ dict(id='dunes', name='Hot Air', note='Sunrise Dunes', feel='Desert groove', bpm=112, steps=16, beat_steps=4, lead='clarinet', comp='pizz', style='sway', last='E', low='bass', bass_vol=0.4, comp_vol=0.18, room=1.7, pad=0.05,
   bassline=dict(sway=[(0, 0, 3), (3, 0, 2), (6, 2, 2), (8, 0, 3), (11, '12', 1), (14, 'to', 2)]), stabs=dict(sway=[(4, 1), (7, 1), (12, 1)]),
   drums=dict(main=dict(low='x.....x.x.......', conga='...xx..x..x.xx.x', shaker='xoxoxoxoxoxoxoxo'), dance=dict(kick='x.....x.x.......', conga='...xx..x..x.xx.x', tamb='....x.......x.x.', clap='....x.......x...', hat='x.xxx.xxx.xxx.xx')), fill=(['conga', 'low'], [8, 10, 11, 12, 13, 14, 15]),
   tunes=dict(
@@ -161,7 +161,7 @@ TRACKS = [
   form=[O('A', no_drums=True), O('A', lead='flute', answer='box'), O('B', lead='vibes', style='walk', drums='pulse'), O('A', style='walk', drums='pulse', **{'with': 'vibes'})],
   loop=[O('A', answer='flute'), O('B', lead='vibes', style='walk', drums='pulse'), O('A', lead='flute', style='walk', drums='pulse', answer='box')]),
  # A night waltz, a little lopsided
- dict(id='forest', name='Firefly Waltz', note='The Lantern Forest', feel='Night waltz', bpm=152, steps=6, beat_steps=2, lead='flute', comp='pizz', style='waltz', last='Em', room=2.3, pad=0.06, comp_vol=0.21, bass_vol=0.46, crash=False,
+ dict(id='forest', name='Firefly Waltz', note='The First Lantern', feel='Night waltz', bpm=152, steps=6, beat_steps=2, lead='flute', comp='pizz', style='waltz', last='Em', room=2.3, pad=0.06, comp_vol=0.21, bass_vol=0.46, crash=False,
   bassline=dict(waltz=[(0, 0, 3)], stroll=[(0, 0, 2), (4, 2, 1), (5, 'to', 1)]), stabs=dict(waltz=[(2, 1), (4, 1)], stroll=[(2, 1), (3, 1), (4, 1)]),
   drums=dict(main=dict(brush='..o.o.', block='x.....', jingle='....x.'), lit=dict(kick='x.....', brush='..x.x.', jingle='x.xxx.', snap='....x.')), fill=(['block', 'snap'], [2, 3, 4, 5]),
   tunes=dict(
@@ -171,7 +171,7 @@ TRACKS = [
   form=[O('C', lead='pizz', no_drums=True), 'A', O('A', lead='clarinet', octave=-1, answer='box'), O('B', lead='flute', style='stroll', drums='lit', **{'with': 'clarinet'}), O('C', lead='box', answer='pizz'), O('A', style='stroll', drums='lit', **{'with': 'vibes'})],
   loop=['A', O('A', lead='clarinet', octave=-1, answer='box'), O('B', lead='flute', style='stroll', drums='lit', **{'with': 'clarinet'}), O('C', lead='box', answer='pizz')]),
  # The machinery in the levels swaps every four beats of this, so its tempo matters: 120 beats a minute is 30 steps of the game to a beat
- dict(id='city', name='Clockwork', note='The Clockwork City', feel='Mechanical swing', bpm=120, steps=16, beat_steps=4, lead='trumpet', comp='piano', style='tick', last='Cm', swing=0.24, swing_steps=1, bass_vol=0.46, comp_vol=0.16, room=1.2,
+ dict(id='city', name='Clockwork', note='Tick Tock', feel='Mechanical swing', bpm=120, steps=16, beat_steps=4, lead='trumpet', comp='piano', style='tick', last='Cm', swing=0.24, swing_steps=1, bass_vol=0.46, comp_vol=0.16, room=1.2,
   bassline=dict(tick=[(0, 0, 2), (4, 2, 2), (8, 0, 2), (12, 2, 2), (14, 'to', 2)], tock=[(0, 0, 2), (3, '12', 1), (4, 1, 2), (8, 2, 2), (11, '12', 1), (12, 1, 2), (14, 'to', 2)]), stabs=dict(tick=[(2, 1), (6, 1), (10, 1), (14, 1)], tock=[(3, 1), (6, 1), (11, 1), (14, 1)]),
   drums=dict(main=dict(kick='x...x...x...x...', clave='x.......x.......', block='..o...o...o...o.', snare='....x.......x...', hat='x.x.x.x.x.x.x.x.'), full=dict(kick='x...x...x...x...', clap='....x.......x...', block='x..x..x.x..x..x.', hat='x.xxx.xxx.xxx.xx', bell='x.......x...x...', snare='...o......o....o')), fill=(['block', 'snare'], [8, 10, 12, 13, 14, 15]),
   tunes=dict(
@@ -180,7 +180,7 @@ TRACKS = [
   form=[O('A', lead=None, bars=(0, 2)), 'A', O('A', lead='clarinet', style='tock', drums='full', answer='vibes'), O('B', lead='trumpet', style='tock', drums='full', **{'with': 'brass'}), O('A', lead='trumpet', style='tock', drums='full', **{'with': 'clarinet'})],
   loop=['A', O('A', lead='clarinet', style='tock', drums='full', answer='vibes'), O('B', lead='trumpet', style='tock', drums='full', **{'with': 'brass'}), O('A', lead='marimba', style='tock', drums='full', **{'with': 'clarinet'})]),
  # Up above everything
- dict(id='sky', name='Nothing Underneath', note='The Islands in the Sky', feel='Skipping pop', bpm=140, steps=8, beat_steps=2, lead='flute', comp='pluck', style='skip', last='A', low='bass', bass_vol=0.34, comp_vol=0.19, room=1.8, pad=0.08, strum=0.01, arp=('box', 1, 0.07, 12),
+ dict(id='sky', name='Nothing Underneath', note='Stepping Clouds', feel='Skipping pop', bpm=140, steps=8, beat_steps=2, lead='flute', comp='pluck', style='skip', last='A', low='bass', bass_vol=0.34, comp_vol=0.19, room=1.8, pad=0.08, strum=0.01, arp=('box', 1, 0.07, 12),
   bassline=dict(skip=[(0, 0, 2), (3, 0, 1), (4, 2, 2), (6, 0, 1), (7, 'to', 1)], run=[(q, 0 if q % 2 == 0 else '12', 1) for q in range(8)]), stabs=dict(skip=[(0, 1), (3, 1), (6, 1)], run=[(0, 1), (2, 1), (3, 1), (5, 1), (6, 1)]),
   drums=dict(main=dict(kick='x..x....', clap='....x...', shaker='xoxoxoxo'), fly=dict(kick='x.x.x.x.', clap='..x...x.', hat='.x.x.x.x', tamb='x.xxx.xx')), fill=(['tom', 'snare'], [4, 5, 6, 7]),
   tunes=dict(
@@ -198,7 +198,7 @@ TRACKS = [
   form=[O('A', no_drums=True, lead=None, bars=(0, 4)), 'A', O('B', lead='strings', style='glide', drums='glide', vol=1.9, answer='box'), O('A', lead='clarinet', style='glide', drums='glide', answer='bells'), O('B', lead='flute', style='glide', drums='glide', **{'with': 'strings'})],
   loop=['A', O('B', lead='strings', style='glide', drums='glide', vol=1.9, answer='box'), O('A', lead='clarinet', style='glide', drums='glide', answer='bells')]),
  # The first map tune again, gone cold
- dict(id='nest', name='The End of the Wind', note='The Nest', feel='Cold march', bpm=104, steps=8, beat_steps=2, lead='clarinet', comp='pizz', style='march', last='Gm', room=2.6, bass_vol=0.46, comp_vol=0.2, pad=0.1,
+ dict(id='nest', name='The End of the Wind', note='Where the Wind Ends', feel='Cold march', bpm=104, steps=8, beat_steps=2, lead='clarinet', comp='pizz', style='march', last='Gm', room=2.6, bass_vol=0.46, comp_vol=0.2, pad=0.1,
   bassline=dict(march=[(0, 0, 2), (4, 0, 2)], push=[(0, 0, 1), (2, 0, 1), (3, 0, 1), (4, 2, 1), (6, 0, 1), (7, 'to', 1)]), stabs=dict(march=[(2, 1), (6, 1)], push=[(0, 1), (3, 1), (6, 1)]),
   drums=dict(main=dict(boom='x...x...', snare='..o...oo'), storm=dict(boom='x..xx...', snare='..x..ox.', tom='......xx', tamb='x.x.x.x.')), fill=(['tom', 'snare'], [2, 3, 4, 5, 6, 7]),
   tunes=dict(
@@ -231,3 +231,10 @@ TRACKS = [
   form=[O('C', lead='piano', bars=(0, 4)), O('A', **{'with': 'brass'}), O('B', lead='strings', style='wide', drums='wide', vol=2, answer='trumpet'), O('C', lead='piano', **{'with': 'clarinet'}), O('A', **{'with': 'brass'}), O('B', lead='trumpet', **{'with': 'brass'})],
   loop=[O('A', **{'with': 'brass'}), O('B', lead='strings', style='wide', drums='wide', vol=2, answer='trumpet'), O('C', lead='piano', **{'with': 'clarinet'}), O('B', lead='trumpet', **{'with': 'brass'})]),
 ]
+
+# Worlds 2 to 7 have many more, one for every level. They're in worlds.py, and here they go in the order you meet them
+from worlds import MORE
+ORDER = ('map meadow orchard hills cave harbour snow storm roost king shore reef rafts whale gatehouse stair keep throne dunes shadows sands canyon glass buried noon dust '
+         'forest firefly owls marsh hollow moths dark lightsout city belts pistons wheel foundry winding latehour engine sky crosswind falling thunder aurora kites eye chase '
+         'far thorns tidetime burning gears falls lastmile nest heart last end').split()
+TRACKS = sorted(TRACKS + MORE, key=lambda T: ORDER.index(T['id']))

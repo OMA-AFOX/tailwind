@@ -23,8 +23,8 @@ HTML, CSS and JavaScript. There is nothing to install or build.
 - `save.js`: keeping your place: in the browser, as a file or as a link. A level you're halfway through is kept as the list of buttons pressed, and played again to get back to the same spot.
 - `scores.js`: the best times button. It's kept in the site's repo, which also holds copies of the rules and levels to check times with, so change them together, and raise `VERSION` in `game.js` if an old run would turn out differently.
 - `sound.js`: sound effects, and playing the music.
-- `soundtrack/`: the album page. `score.py` holds all 22 tunes, each in its own style, `make.py` performs them, `games.py` holds the tunes for the other games, and `loops/` holds the versions the game plays.
-- `video/`: the 30-second launch video and its page.
+- `soundtrack/`: the album page. There are 61 tunes, one for every level and more for the maps, endings and the Crow King. `score.py` holds the first 22 and the running order, `worlds.py` holds the rest, `make.py` performs them and writes `tracks.js`, `games.py` holds the tunes for the other games, and `loops/` holds the versions the game plays.
+- `video/`: the 55-second launch video and its page. `making/` holds everything that made it: `score.py` (music), `clips.mjs` (picks moments to film), `film.js` (scenes and words) and `render.py`.
 - `main.js`: ties it together: screens, buttons, camera and saving.
 - `solve.mjs`: plays the levels by itself, to prove they can be finished. Run it with `node solve.mjs 3`, or `node solve.mjs 9-16` for a world.
 - `bots.mjs`: plays them the way a person might, to measure how hard they are.

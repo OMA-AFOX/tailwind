@@ -3,7 +3,7 @@ import { build } from '../build.js';
 
 export default [
   build('The Thorn Gate', 'thorns', 22, (b) => {
-    b.g(12, 9).p(3, 0, 'P').p(8, 0, 'oo').say(7, 'The wind runs out here. Where the air is grey, your tail catches nothing.').g(12, 9).p(3, 0, '^').p(6, 0, 'h').p(9, 0, '^').p(4, 3, 'QQ').gap(17).still(0, 17).p(2, 0, '==').p(6, 1, '==').p(10, 0, 'cc').p(14, 1, '==').p(6, 3, 'oo').p(8, 5, 'd').g(7, 10).p(2, 0, '^').p(5, 0, 'x');
+    b.g(12, 9).p(3, 0, 'P').p(8, 0, 'oo').say(7, 'The wind runs out here. Where the air is grey, your tail catches nothing.').g(12, 9).p(3, 0, '^').p(6, 0, 'h').p(9, 0, '^').p(4, 3, 'QQ').gap(17).still(0, 17).p(2, 0, '==').p(6, 1, '==').p(10, 0, 'cc').p(14, 1, '==').p(6, 3, 'oo').p(8, 5, 'd').g(7, 10).p(2, 0, '^').p(5, 0, 'x').say(1, 'The guards’ helmets come off first. Land on them twice.');
     b.gap(21).lift(2, 3, -10, 5).still(6, 9).p(7, 2, '==').orb(9.6, 3, 1.4, 2.1).p(11, 1, 'cc').lift(16, 3, -10, 6).p(3, 3, 'o').p(17, 4, 'o').p(10, -7, '===').p(11, -6, 'F').g(7, 15).p(3, 0, 'K').g(4, 11).p(1, 0, '^^').g(13, 6).p(2, 0, 'x').p(5, 0, '^^').p(9, 0, 'h').p(3, 3, '==').p(7, 5, '==').p(7, 7, 'oo').g(4, 9).p(1, 0, 'S');
     b.g(6, 15).p(2, 0, '^').p(4, 0, 'x').gap(24).still(0, 24).p(2, -1, 'cc').p(6, 0, 'cc').drop(10, 1, 2).p(14, 2, 'cc').drop(18, 1, 2).p(22, 0, '=').orb(8.5, 2.6, 1.5, 2.1).orb(16.6, 4, 1.4, 2.1).p(6, 2, 'oo').p(14, 4, 'oo').p(12, 6, '==').p(12, 7, 'F').p(10, 4, '=').g(7, 15).p(3, 0, 'h');
     b.g(5, 11).p(2, 0, 'S').gap(8).p(1, 6, '==').p(5, 8, '==').p(5, 9, 'F').g(6, 15).p(2, 0, '^^').gap(13).still(3, 7).arc(0, 1, 13, 2).p(5, -1, '==').p(9, 0, '=').g(18, 12).p(2, 0, 'ooo').p(10, 0, 'G');

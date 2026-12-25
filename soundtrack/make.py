@@ -197,7 +197,16 @@ def perform(T, loop, form=None, end=True):
     mix = np.stack([bright(mix[:, i]) for i in (0, 1)], 1); gate = np.abs(mix) > 0.02; mix *= 0.15 / np.sqrt((mix[gate] ** 2).mean()); mix = np.tanh(mix * 1.15) / 1.15; mix *= min(1, 0.93 / np.abs(mix).max()); return mix, body
 def save(path, mix, rate, tags=()):
     p = subprocess.Popen(['ffmpeg', '-loglevel', 'error', '-y', '-f', 's16le', '-ar', str(SR), '-ac', '2', '-i', '-', '-b:a', rate, *sum((['-metadata', x] for x in tags), []), path], stdin=subprocess.PIPE); p.stdin.write((mix * 32767).astype('<i2').tobytes()); p.stdin.close(); assert p.wait() == 0
+def album():
+    """Writes tracks.js, which the game and the album page read"""
+    look = dict(king='roost', forest='dusk', city='brass', sky='isles', last='nest', end='meadow'); out = []
+    for T in TRACKS:
+        long = lambda form: sum((lambda o, ch: (o.get('bars', (0, ch))[1] - o.get('bars', (0, ch))[0]))({} if isinstance(x, str) else x[1], len(T['tunes'][x if isinstance(x, str) else x[0]][1])) for x in form) * T['steps'] * 60 / T['bpm'] / T['beat_steps']
+        q = lambda x: "'" + x.replace("'", "’") + "'"; extra = f", look: '{T.get('look') or look.get(T['id'])}'" if (T.get('look') or look.get(T['id'])) and (T.get('look') or look.get(T['id'])) != T['id'] else ''
+        out.append(f"  {{ id: '{T['id']}', bpm: {round(T['bpm'], 3):g}, name: {q(T['name'])}, where: {q(T['note'])}, style: {q(T['feel'])}, length: {round(long(T['form']) + 3)}, loop: {long(T['loop']):.4f}{extra}{', world: 3' if T['id'] == 'far' else ''} }},")
+    open(os.path.dirname(os.path.abspath(__file__)) + '/tracks.js', 'w').write("// The album, in order. Written by make.py. Lengths are in seconds. `look` is the setting behind a track on the album page, if it isn't called the same.\nexport const TRACKS = [\n" + '\n'.join(out) + '\n];\n')
 if __name__ == '__main__':
+    album()
     here = os.path.dirname(os.path.abspath(__file__)); os.makedirs(here + '/loops', exist_ok=True)
     for i, T in enumerate(TRACKS):
         if len(sys.argv) > 1 and T['id'] not in sys.argv[1:]: continue

@@ -3,7 +3,7 @@
 //   node bots.mjs fight          fights every Crow King
 import { begin, copy, step } from './game.js';
 import { LEVELS } from './levels.js';
-import { calm as empty, moves, solve, tries } from './solve.mjs';
+import { calm as empty, moves, solve } from './solve.mjs';
 const MOVES = [{ right: 1 }, { right: 1, jump: 1 }, { jump: 1 }, {}, { left: 1 }, { left: 1, jump: 1 }], dice = (seed) => () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296;
 /** Tries `tries` made-up plans from here and returns the best. Plans are lists of [move, frames] */
 function plan(s, score, roll, tries, ahead, keep, hints = []) {
@@ -14,7 +14,7 @@ function plan(s, score, roll, tries, ahead, keep, hints = []) {
   } return best;
 }
 /** Beats the king (or tries to) from the edge of his arena. `slip` is how clumsy the player is */
-export function duel(level, which = 0, { seed = 5, plans = 50, slip = 0, most = 150 } = {}) {
+export function duel(level, which = 0, { seed = 5, plans = 50, slip = 0, most = 150, each } = {}) { // `each` is told what was pressed at every step
   const s = begin(level), kings = s.foes.filter((f) => f.kind === 'king'), at = s.foes.indexOf(kings[which]), K = () => s.foes[at], k0 = kings[which], roll = dice(seed); let hits = 0, falls = 0;
   const from = level.checks.filter((c) => c.x < (k0.spots ? k0.from + 6 : k0.from)).at(-1) || level.start; Object.assign(s, { x: from.x, y: from.y, check: { ...from }, safe: { ...from } }); for (let i = 0; i < which; i++) kings[i].dead = 999; const start = s.t; let p = null, wait = 0;
   while (!K().dead && s.t - start < most * 60) {
@@ -22,13 +22,14 @@ export function duel(level, which = 0, { seed = 5, plans = 50, slip = 0, most = 
       if (t >= 0) { for (const n of c.news) { if (n.kind === 'hurt') sum -= 130; if (n.kind === 'fall') sum -= 200; if (n.kind === 'king') sum += 420 - t; } return sum; }
       const k = c.foes[at]; if (k.mode === 'wait') sum += (c.x - k.from) * 3; const want = k.spots ? k.x : k.mode === 'stuck' ? k.x : (k.from + k.to) / 2; if (k.style === 'machine' && k.mode !== 'stuck') sum -= Math.max(0, 6 - Math.abs(c.x - k.x)) * 12; else sum -= Math.abs(c.x - want) * (k.mode === 'stuck' || k.spots ? 4 : 0.4); if (k.style === 'dark' && k.mode !== 'stuck' && !c.dim) { let d = 99; for (const l of level.lamps || []) d = Math.min(d, Math.abs(l[0] - c.x) + Math.abs(l[1] - c.y)); sum -= d * 6; } return sum;
     };
-    p = plan(s, score, roll, plans, 95, p); const go = []; for (const [m, k] of p) for (let i = 0; i < k; i++) go.push(m); const late = Math.round(slip * roll() * 8), run = 14; for (let i = 0; i < run && !K().dead; i++) { step(s, i < late ? MOVES[p.last ?? 3] : MOVES[go[i] ?? 3]); for (const n of s.news) { if (n.kind === 'hurt') hits++; if (n.kind === 'fall') falls++; } } let left = run; p = p.map(([m, k]) => { const cut = Math.min(k, left); left -= cut; return [m, k - cut]; }).filter((q) => q[1] > 0); p.last = go[run - 1];
+    p = plan(s, score, roll, plans, 95, p); const go = []; for (const [m, k] of p) for (let i = 0; i < k; i++) go.push(m); const late = Math.round(slip * roll() * 8), run = 14; for (let i = 0; i < run && !K().dead; i++) { const press = i < late ? MOVES[p.last ?? 3] : MOVES[go[i] ?? 3]; step(s, press); each?.(s, press); for (const n of s.news) { if (n.kind === 'hurt') hits++; if (n.kind === 'fall') falls++; } } let left = run; p = p.map(([m, k]) => { const cut = Math.min(k, left); left -= cut; return [m, k - cut]; }).filter((q) => q[1] > 0); p.last = go[run - 1];
   }
   return { won: !!K().dead, hits, falls, time: +((s.t - start) / 60).toFixed(1) };
 }
 /** Follows a route the solver found, as a person who knows roughly where to go but whose thumbs aren't perfect */
 export function play(level, { seed = 3, slip = 1, plans = 36, ahead = 110, target = null, most = 360 } = {}) {
-  const calm = empty(level), r = tries((k) => solve(calm, target, 200000, seed * 31 + k), 6); if (!r.ok) return null;
+  const calm = empty(level); let r = null, low = 1e9; // of a few ways through, take the one that spends least time nearly falling off the bottom, as a person would
+  for (let k = 1; k <= 6; k++) { const q = solve(calm, target, 200000, seed * 31 + k); if (!q.ok) continue; const g = begin(calm); let near = 0; for (const m of moves(q)) { step(g, m); if (!g.ground && g.y > g.H - 4) near++; } if (near < low) { low = near; r = q; } if (!near || !level.thin) break; } if (!r) return null;
   const route = [], keys = moves(r).map((m) => MOVES.findIndex((q) => !!q.left === !!m.left && !!q.right === !!m.right && !!q.jump === !!m.jump)); { const g = begin(calm); let n = 0; for (const m of moves(r)) { step(g, m); if (n++ % 6 === 0 && !g.out) route.push([g.x, g.y]); } }
   const s = begin(calm), roll = dice(seed); let done = 0, falls = 0, hurts = 0, p = null, stuck = 0; const where = (c, from, most = 26) => { let b = from, bd = 1e9; for (let i = Math.max(0, from - 30); i < Math.min(route.length, from + most); i++) { const d = Math.abs(route[i][0] - c.x) + Math.abs(route[i][1] - c.y) * 0.8 - i * 0.03; if (d < bd) { bd = d; b = i; } } return b; }, spots = [];
   while (!s.won && s.t < most * 60) {
