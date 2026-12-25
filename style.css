@@ -40,3 +40,5 @@ body:has(#savecard:not([hidden])) .corner { display: none; } #savecard { z-index
 #tale { position: fixed; z-index: 3; left: 50%; bottom: clamp(26px, 7vh, 70px); transform: translate(-50%, 10px); margin: 0; width: max-content; max-width: min(90vw, 26em); text-align: center; text-wrap: balance; font-size: clamp(19px, 2.1vw, 27px); font-weight: 800; line-height: 1.3; color: #fff; background: #3b2440d9; padding: 10px 22px 12px; border-radius: 12px; opacity: 0; transition: .5s; pointer-events: none; } #tale.on { opacity: 1; transform: translate(-50%, 0); }
 #skip { position: fixed; z-index: 4; right: 14px; top: max(12px, env(safe-area-inset-top)); font: 700 15px var(--font); background: #fff6dce6; border: 0; border-radius: 8px; padding: 9px 15px; } #skip:hover { background: #fff; } body[data-mode="tale"] :is(.home, #tools) { display: none; } body[data-mode="tale"] #banner { top: 3.5%; font-size: clamp(28px, 4vw, 46px); }
 @media (max-aspect-ratio: 9/10) { body[data-mode="tale"] #banner { top: 9%; } }
+
+#bonus { background: #ffc928; color: var(--ink); } #all #bonus:hover { background: #ffd95e; } .all span[hidden], .all button[hidden] { display: none; }

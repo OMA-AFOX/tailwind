@@ -23,6 +23,7 @@ HTML, CSS and JavaScript. There is nothing to install or build.
 - `map.js`: World 1's island, and drawing the maps. `isles.js` paints the other six. `landmarks.js` draws the hint beside each level.
 - `ending.js`: what you see after beating the Crow King in a world, and again after finding its 24 feathers.
 - `finale.js`: the film at the very end: the nest, the flight home over every world with its creatures, and everyone on the hill. It's 80 seconds and can be skipped.
+- `goldwing.js`: the bonus scene for finding all 168 golden feathers. She's drawn from exactly 168 of them. Once you've seen it she flies over the maps now and then.
 - `save.js`: keeping your place: in the browser, as a file or as a link. A level you're halfway through is kept as the list of buttons pressed, and played again to get back to the same spot.
 - `scores.js`: the best times button. It's kept in the site's repo, which also holds copies of the rules and levels to check times with, so change them together, and raise `VERSION` in `game.js` if an old run would turn out differently.
 - `sound.js`: sound effects, and playing the music.

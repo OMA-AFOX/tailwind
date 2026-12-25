@@ -1,6 +1,6 @@
 // The rules of Tailwind, with no pictures or sound. One step is a sixtieth of a second and distances are in tiles.
 // x is the fox's middle and y is her feet. y goes down, like the rows of the level.
-export const DT = 1 / 60, VERSIONS = [1, 2, 2, 2, 3, 3, 2]; // one for each world: change it when a run played there before would no longer turn out the same
+export const DT = 1 / 60, VERSIONS = [1, 2, 2, 2, 3, 3, 3]; // one for each world: change it when a run played there before would no longer turn out the same
 /** Sine from plain sums, because browsers round their own slightly differently and a run has to play back the same everywhere */
 const cos = (a) => sin(a + 1.5707963267948966), TURN = 6.283185307179586, sin = (a) => { a -= Math.floor(a / TURN + 0.5) * TURN; if (a > TURN / 4) a = TURN / 2 - a; else if (a < -TURN / 4) a = -TURN / 2 - a; const q = a * a; return a * (1 - (q / 6) * (1 - (q / 20) * (1 - (q / 42) * (1 - (q / 72) * (1 - (q / 110) * (1 - (q / 156) * (1 - q / 210))))))); };
 export const MOVE = { speed: 7.4, ground: 48, air: 34, stop: 52, iceGo: 15, iceStop: 5, jump: 18.7, up: 42, down: 64, fall: 19, glideFall: 2.3, glideTime: 66, spring: 25, bounce: 12.5, puff: 21.5, coyote: 6, buffer: 8, half: 0.36, tall: 0.86 };

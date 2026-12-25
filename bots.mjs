@@ -1,8 +1,10 @@
 // Two stand-ins for a player, for measuring how hard things are. Both plan a second or two ahead, then press buttons late and for slightly the wrong time, the way people do.
 //   node bots.mjs play 9-16      plays levels, coming back after every fall, and counts the falls
 //   node bots.mjs fight          fights every Crow King
+//   node bots.mjs hard 1-56 10    plays whole levels on hard, kings and all, from the start until it wins or runs out of hearts
 //   node bots.mjs feathers 47    goes for each golden feather from the checkpoint before it, and counts the tries it takes
-import { begin, copy, step } from './game.js';
+import { TILE, again, begin, bits, copy, step } from './game.js';
+import { appendFileSync } from 'node:fs';
 import { LEVELS } from './levels.js';
 import { calm as empty, moves, solve } from './solve.mjs';
 const MOVES = [{ right: 1 }, { right: 1, jump: 1 }, { jump: 1 }, {}, { left: 1 }, { left: 1, jump: 1 }], dice = (seed) => () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296;
@@ -42,10 +44,40 @@ export function play(level, { seed = 3, slip = 1, plans = 36, ahead = 110, targe
   }
   play.last = 3; return { won: !!got(s), falls, hurts, time: Math.round(s.t / 60), spots, x: Math.round(s.x), y: Math.round(s.y) };
 }
+/** Gets ready to play a level on hard: a way through it, chosen as `play` chooses its own */
+function wayThrough(level, seed) {
+  const calm = empty(level); let r = null, low = 1e9; for (let k = 1; k <= 6; k++) { const q = solve(calm, null, 200000, seed * 31 + k); if (!q.ok) continue; const g = begin(calm); let near = 0; for (const m of moves(q)) { step(g, m); if (!g.ground && g.y > g.H - 4) near++; } if (near < low) { low = near; r = q; } if (!near || !level.thin) break; } if (!r) return null;
+  const route = [], keys = moves(r).map((m) => MOVES.findIndex((q) => !!q.left === !!m.left && !!q.right === !!m.right && !!q.jump === !!m.jump)), g = begin(calm); let n = 0; for (const m of moves(r)) { step(g, m); if (n++ % 6 === 0 && !g.out) route.push([g.x, g.y]); } return { route, keys };
+}
+/** One go at a whole level on hard, with everything in it, from the start to the pinwheel or the third lost heart. Every button is kept, so a win can be played back and proved */
+export function hard(level, way, { seed = 3, slip = 0.5, plans = 60, ahead = 110, most = 290 } = {}) {
+  const s = begin(level, true), clear = empty(level); let { route, keys } = way; const roll = dice(seed), pressed = [], lost = []; let done = 0, p = null, last = 3, bit = 0, stuck = 0, inside = false;
+  const kings = s.foes.map((f, i) => [f, i]).filter(([f]) => f.kind === 'king').map(([, i]) => i), foe = () => kings.find((i) => { const k = s.foes[i]; return !k.dead && k.style !== 'chase' && (k.mode !== 'wait' || s.x > k.from - 3); }), chased = kings.find((i) => s.foes[i].style === 'chase');
+  const where = (c, from, most) => { let b = from, bd = 1e9; for (let i = Math.max(0, from - 30); i < Math.min(route.length, from + most); i++) { const d = Math.abs(route[i][0] - c.x) + Math.abs(route[i][1] - c.y) * 0.8 - i * 0.03; if (d < bd) { bd = d; b = i; } } return b; }, relocate = () => { let bd = 1e9; route.forEach((q, i) => { const d = Math.abs(q[0] - s.x) + Math.abs(q[1] - s.y); if (d < bd) { bd = d; done = i; } }); };
+  /** Lost, so she looks for the way again from where she is, as anyone would */
+  const relook = () => { if (!s.ground || s.out) return relocate(); const from = { ...copy(s), level: clear, foes: s.foes.filter((f) => f.kind !== 'king').map((f) => ({ ...f })), hearts: 3, hurt: 0, hard: false }; for (let i = 0; i < from.grid.length; i++) if (level.grid[i] === TILE.gate) from.grid[i] = 0; const q = solve(clear, null, 200000, seed + s.t, from); if (!q.ok) return relocate(); const g = copy(from), list = moves(q); route = []; keys = list.map((m) => MOVES.findIndex((o) => !!o.left === !!m.left && !!o.right === !!m.right && !!o.jump === !!m.jump)); list.forEach((m, n) => { step(g, m); if (n % 6 === 0 && !g.out) route.push([g.x, g.y]); }); done = 0; };
+  while (!s.won && !s.over && s.t < most * 60) {
+    const at = foe(), base = done; if ((at != null) !== inside) { inside = at != null; p = null; if (!inside) relocate(); }
+    const bad = (c, t, sum) => { for (const n of c.news) { if (n.kind === 'hurt') sum -= 150; if (n.kind === 'fall') sum -= 200; if (n.kind === 'king') sum += 420 - t; } return sum; };
+    const score = inside ? (c, t, sum) => { if (t >= 0) return bad(c, t, sum); const k = c.foes[at]; if (k.mode === 'wait') sum += (c.x - k.from) * 3; const want = k.spots ? k.x : k.mode === 'stuck' ? k.x : (k.from + k.to) / 2; if (k.style === 'machine' && k.mode !== 'stuck') sum -= Math.max(0, 6 - Math.abs(c.x - k.x)) * 12; else sum -= Math.abs(c.x - want) * (k.mode === 'stuck' ? 4 : 0.4); if (k.style === 'dark' && k.mode !== 'stuck' && !c.dim) { let d = 99; for (const l of level.lamps || []) d = Math.min(d, Math.abs(l[0] - c.x) + Math.abs(l[1] - c.y)); sum -= d * 6; } return sum; }
+      : (c, t, sum) => { if (t >= 0) return bad(c, t, sum); if (c.won) return sum + 500; const i = where(c, base, 40); let v = sum + (i - base) * 3 - (Math.abs(route[i][0] - c.x) + Math.abs(route[i][1] - c.y)) * 1.5 + (c.ground ? 4 : 0) + roll() * 2; if (chased != null) { const k = c.foes[chased]; if (!k.dead && k.mode !== 'wait' && k.x - c.x < 14) v -= Math.abs(c.x - k.x) * (k.mode === 'stuck' ? 7 : 2) + Math.max(0, c.x - k.x) * 6; } return v; };
+    const hints = inside ? [] : Array.from({ length: 14 }, (_, n) => { const from = Math.max(0, done * 6 + Math.round((roll() - 0.5) * (n < 7 ? 14 : 60))), h = roll() < 0.4 ? [[3, Math.floor(roll() * 50)]] : []; for (let i = from; i < Math.min(keys.length, from + ahead); i++) { const q = h.at(-1); if (q && q[0] === keys[i]) q[1]++; else h.push([keys[i], 1]); } return h.length ? h : [[1, ahead]]; });
+    p = plan(s, score, roll, plans, inside ? 95 : ahead, p, hints); const go = []; for (const [m, k] of p) for (let i = 0; i < k; i++) go.push(m); const late = roll() < (inside ? 1 : 0.5) * slip ? Math.floor(roll() * 7) : 0, run = inside ? 14 : 16; let back = false;
+    for (let i = 0; i < run && !s.won && !s.over; i++) { const m = i < late ? last : go[i] ?? 3, b = bits(MOVES[m]); if (b !== bit) { pressed.push([s.t, b]); bit = b; } step(s, MOVES[m]); last = m; for (const n of s.news) { if (n.kind === 'fall' || n.kind === 'hurt') lost.push([n.kind, Math.round(s.x), Math.round(s.y)]); if (n.kind === 'back') { back = true; relocate(); } } }
+    if (back) { p = null; continue; } let left = run; p = p.map(([m, k]) => { const cut = Math.min(k, left); left -= cut; return [m, k - cut]; }).filter((q) => q[1] > 0); if (!inside) { const now = where(s, done, 40); stuck = now > done ? 0 : stuck + 1; done = now; if (stuck > 24) { p = null; stuck = 0; relook(); } }
+  }
+  const won = !!s.won, t = s.t; if (won) { const r = again(level, pressed, 18001, null, true); if (!r.won || r.t !== t) throw new Error(`${level.name}: the run doesn't play back the same`); }
+  return { s, won, lost, time: +(t / 60).toFixed(1), moves: pressed, x: Math.round(s.x), y: Math.round(s.y), over: s.over };
+}
+/** Many goes at it, with a few different ways through */
+export function trial(level, n, o = {}) { const ways = [3, 10, 17].map((k) => wayThrough(level, k)).filter(Boolean); return Array.from({ length: n }, (_, k) => hard(level, ways[k % ways.length], { ...o, seed: 5 + k * 13 })); }
 if (process.argv[1]?.endsWith('bots.mjs')) {
   const [, , what, which = `1-${LEVELS.length}`, n = 3] = process.argv, [a, b = a] = which.split('-').map(Number);
   for (let i = a - 1; i < b; i++) { const L = LEVELS[i]; if (!L) continue;
     if (what === 'feathers') { L.feathers.forEach((f, k) => { const from = [L.start, ...L.checks].filter((c) => c.x < f.x - 1 && !L.foes.some((q) => q.kind === 'king' && q.from < f.x && q.from > c.x)).at(-1) || L.start, runs = Array.from({ length: +n }, (_, q) => play(L, { seed: 5 + q * 7, target: k, from, most: 150 })), all = runs.filter(Boolean), ok = all.filter((r) => r.won); console.log(`${i + 1} ${Math.floor(i / 8) + 1}-${(i % 8) + 1} feather ${k + 1}: got ${ok.length}/${n}, tries ${(all.reduce((t, r) => t + r.falls + 1, 0) / Math.max(1, all.length)).toFixed(1)}, time ${(all.reduce((t, r) => t + r.time, 0) / Math.max(1, all.length)).toFixed(0)}s`); }); continue; }
+    if (what === 'hard') {
+      const { SLIP = 0.5, PLANS = 60, OUT } = process.env, runs = trial(L, +n, { slip: +SLIP, plans: +PLANS }), ok = runs.filter((r) => r.won), spots = {}; for (const r of runs) for (const [k, x] of r.lost) { const q = `${k === 'fall' ? 'f' : 'h'}${Math.round(x / 6) * 6}`; spots[q] = (spots[q] || 0) + 1; } if (OUT && ok.length) { const b = ok.reduce((p, q) => (q.lost.length < p.lost.length ? q : p)); appendFileSync(OUT, `${JSON.stringify({ level: i + 1, time: b.time, lost: b.lost.length, moves: b.moves })}\n`); }
+      console.log(`${i + 1} ${Math.floor(i / 8) + 1}-${(i % 8) + 1} ${L.name}: won ${ok.length}/${n}, hearts lost ${(runs.reduce((t, r) => t + r.lost.length, 0) / n).toFixed(1)}, time ${ok.length ? (ok.reduce((t, r) => t + r.time, 0) / ok.length).toFixed(0) : '-'}s | ${Object.entries(spots).sort((p, q) => q[1] - p[1]).slice(0, 7).map(([x, c]) => `${x}(${c})`).join(' ')}${runs.some((r) => !r.won && !r.over) ? ` | ran out of time at ${runs.filter((r) => !r.won && !r.over).map((r) => `${r.x},${r.y}`).join(' ')}` : ''}`); continue; }
     if (what === 'play') { const runs = Array.from({ length: +n }, (_, k) => play(L, { seed: 3 + k * 7 })), all = runs.filter(Boolean), ok = runs.filter((r) => r?.won), avg = (f) => (ok.reduce((t, r) => t + f(r), 0) / ok.length).toFixed(1), spots = {}; for (const r of all) for (const x of r.spots) { const q = Math.round(x / 6) * 6; spots[q] = (spots[q] || 0) + 1; } console.log(`${i + 1} ${L.name}: finished ${ok.length}/${n}, falls ${avg((r) => r.falls)}, hurts ${avg((r) => r.hurts)}, time ${avg((r) => r.time)}s | falls near ${Object.entries(spots).sort((p, q) => q[1] - p[1]).slice(0, 6).map(([x, c]) => `${x}(${c})`).join(' ')}${all.length > ok.length ? ` | stuck at ${all.filter((r) => !r.won).map((r) => `${r.x},${r.y} after ${r.falls} falls`).join('; ')}` : ''}`); }
     else L.foes.filter((f) => f.kind === 'king').forEach((_, k) => { const runs = [1, 2, 3].map((q) => duel(L, k, { seed: q * 17, slip: 1, plans: 40 })); console.log(`${i + 1} ${L.name} king ${k + 1}:`, JSON.stringify(runs)); });
   }

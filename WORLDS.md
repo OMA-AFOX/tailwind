@@ -46,7 +46,9 @@ Rewards are only for show. They never change how the fox moves, so best times st
 - **Old saves and links must open.** Save codes from before World 2 have eight levels and no `w` at the front.
 - **You can always get back from a feather** without losing a heart. `test/finish-a.test.mjs` and `finish-b` check it.
 - **Nobody restarts under water.** Starts and checkpoints have to be above high tide.
-- **Hard mode is the same level with harsher rules**, never a different level: three hearts, nothing gives them back, no checkpoints. `begin(level, true)`.
+- **Hard mode is the same level with harsher rules**, never a different level: three hearts, nothing gives them back, no checkpoints. `begin(level, true)`. `node bots.mjs hard 1-56 20` plays every level that way, Crow Kings and all, and proves each win by playing it back. `test/hard.json` keeps one winning run for each level, so a change that makes one impossible fails the tests.
+- Measured on 25 December 2026, with a player whose thumbs aren't perfect: World 1 is won almost every go, most levels from World 3 on about half the time, and the hardest are The Nest and The Long Glide at 3 in 10. In The Long Glide the player leaves the rising air too soon, which a person wouldn't. Aim for 4 in 10 or better, except for the very last level.
+- Arthur doesn't play hard mode himself, so it has to be tested this way.
 - **Nothing goes above the top of a level.** Anything placed there is dropped, and a feather there can't be seen. `test/hard.test.mjs` checks.
 - A ledge placed `up` 3 is the highest you can reach from the ground with one jump, because its top is a tile higher.
 - In World 5, every timing is in beats. The city's tune is 120 beats a minute, which is 30 steps of the game to a beat, and the other tunes for levels with a `beat()` are written at exactly that level's speed (`beat=` in `soundtrack/worlds.py`). If you change a level's beat, change its tune's and record it again.

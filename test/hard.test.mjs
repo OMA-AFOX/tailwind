@@ -1,8 +1,10 @@
 // Hard mode: three hearts from start to pinwheel. Also that nothing is out of sight.
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { again, begin, bits, step } from '../game.js';
 import { LEVELS } from '../levels.js';
+import { COUNT } from '../goldwing.js';
 import { add, code, fresh, read, tidy } from '../save.js';
 import { calm, moves, solve } from '../solve.mjs';
 import { TOTAL } from '../story.js';
@@ -22,3 +24,7 @@ test('hard times survive a link, a file and joining two saves', () => {
   const plain = { ...a, hard: Array(TOTAL).fill(0) }; assert.equal(code(plain)[0], 'w'); assert.deepEqual(read(code(plain)).hard, plain.hard); assert.deepEqual(add(plain, a).hard, a.hard); assert.deepEqual(tidy(JSON.parse(JSON.stringify(a))).hard, a.hard); assert.equal(tidy({ ...a, done: 3 }).hard[6], 0);
   const { hard, ...old } = a; assert.deepEqual(tidy(old).hard, Array(TOTAL).fill(0));
 });
+test('every level can be beaten on hard, from the start, kings and all, in a run kept from the player in bots.mjs', () => { // if a level has changed, make its run again: OUT=runs.jsonl node bots.mjs hard 52 20
+  const runs = JSON.parse(readFileSync(new URL('./hard.json', import.meta.url))); assert.equal(runs.length, TOTAL); LEVELS.forEach((L, i) => { const s = again(L, runs[i], 18001, null, true); assert.ok(s.won && s.hearts > 0, `${L.name} isn't beaten by its run any more`); });
+});
+test('the bonus scene is remembered, and she has a feather for every one in the game', () => { assert.equal(COUNT, LEVELS.reduce((n, L) => n + L.feathers.length, 0)); const a = { ...fresh(), done: TOTAL, seen: 2 * 4 ** 7 - 1, best: Array(TOTAL).fill(50) }; assert.equal(read(code(a)).seen, a.seen); assert.equal(tidy(a).seen, a.seen); });

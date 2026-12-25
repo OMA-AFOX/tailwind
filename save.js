@@ -8,7 +8,7 @@ export const fresh = () => ({ done: 0, at: 0, feathers: Array(LEVELS).fill(0), b
 export function tidy(v) {
   const s = fresh(); if (!v || typeof v !== 'object') return s; s.done = whole(v.done, LEVELS); s.at = Math.min(whole(v.at, LEVELS - 1), s.done, LEVELS - 1);
   for (let i = 0; i < LEVELS; i++) { s.feathers[i] = whole(v.feathers?.[i], 7); for (const k of ['best', 'hard']) { const b = Number(v[k]?.[i]); s[k][i] = b > 0 && b < 36000 && (k === 'best' || i < s.done) ? b : 0; } }
-  s.seen = whole(v.seen, 4 ** (LEVELS / EACH) - 1); s.off = whole(v.off, 2 ** (LEVELS / EACH) - 1) | (v.plain === true ? 1 : 0); // endings already watched (two bits a world), and rewards switched off (one bit a world). `plain` is from before World 2
+  s.seen = whole(v.seen, 2 * 4 ** (LEVELS / EACH) - 1); s.off = whole(v.off, 2 ** (LEVELS / EACH) - 1) | (v.plain === true ? 1 : 0); // endings already watched (two bits a world, and one more for the bonus scene), and rewards switched off (one bit a world). `plain` is from before World 2
   const r = v.run; if (r && Number.isInteger(r.level) && r.level >= 0 && r.level <= Math.min(LEVELS - 1, s.done) && whole(r.steps, 216000) && Array.isArray(r.moves) && r.moves.length < 60000 && r.moves.every((m) => Array.isArray(m) && m.length === 2 && m.every((n) => Number.isInteger(n) && n >= 0))) s.run = { level: r.level, steps: r.steps, version: r.version, moves: r.moves, hard: r.hard === true && r.level < s.done };
   return s;
 }
