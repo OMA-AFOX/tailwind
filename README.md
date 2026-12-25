@@ -36,6 +36,10 @@ HTML, CSS and JavaScript. There is nothing to install or build.
 
 Run `node --test` after changing a level or how the fox moves. To play locally, run `npx serve .`.
 
+## The cover
+
+`design/cover/cover.html` is the Experiments page's picture, made 25 December 2026, and `cover.py` photographs it. Arthur wanted it kept in the game's own flat style. Hidden on it: a golden feather, and creatures from the later worlds (a sheep, a storm cloud, a jellyfish, a wind-up mouse and a crab).
+
 ## Publishing
 
 [arthur-fox-consulting](https://github.com/OMA-AFOX/arthur-fox-consulting) copies the `main` branch into `/experiments/tailwind/` when it is deployed. Keep links relative.

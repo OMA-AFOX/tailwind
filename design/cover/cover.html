@@ -1,0 +1,64 @@
+<!doctype html><meta charset="utf-8"><title>Tailwind: the cover</title>
+<!-- Open at 1200 by 800. The island is the game's own map of World 1. The fox and the Crow King are drawn here, bigger and with more going on in their faces, in the flat style of sprites.js. cover.py takes the picture -->
+<body style="margin:0;overflow:hidden"><canvas id="c" style="width:1200px;height:800px;display:block"></canvas>
+<script type="module">
+import { makeMap } from '../../map.js'; import { LEVELS } from '../../levels.js'; import { FOES, feather, line } from '../../sprites.js'; import '../../creatures.js'; import { THEMES, blob, canvas, mix, poly } from '../../world.js';
+const AT = +(new URLSearchParams(location.search).get('at') ?? 6), K = 2, c = document.getElementById('c'); c.width = 1200 * K; c.height = 800 * K; const g = c.getContext('2d'); g.scale(K, K); g.lineCap = g.lineJoin = 'round';
+const FUR = '#f0762e', LIGHT = '#ff9548', SHADE = '#c9531f', DEEP = '#a53f18', CREAM = '#fff1dc', CREAM2 = '#f0d2b2', SOCK = '#43262b', INK = '#24161c', TEAL = '#19b5a5', TEAL2 = '#0f8b8d';
+const fill = (col, d) => { g.fillStyle = col; g.fill(new Path2D(d)); }, stroke = (col, w, d) => { g.strokeStyle = col; g.lineWidth = w; g.stroke(new Path2D(d)); }, inside = (d, f) => { g.save(); g.clip(new Path2D(d)); f(); g.restore(); }, put = (x, y, s, r, f) => { g.save(); g.translate(x, y); g.rotate(r); g.scale(s, s); f(); g.restore(); }, egg = (col, x, y, rx, ry, r = 0) => { g.fillStyle = col; g.beginPath(); g.ellipse(x, y, rx, ry, r, 0, 7); g.fill(); };
+// ---- the island, tilted, as if we're up there too ----
+const w = 1500, h = 1000, m = canvas(w * K, h * K), q = m.getContext('2d'), map = makeMap(); for (let i = 0; i < 4; i++) { q.save(); q.setTransform(K, 0, 0, K, 0, 0); map.draw(q, { w, h, dpr: K, at: AT, face: 1, run: 0, time: 3 + i / 30, dt: 1 / 30, world: 0, open: 6, done: 6, latest: true, themes: LEVELS.slice(0, 8).map((L) => L.theme), title: false, first: true, feathers: Array.from({ length: 8 }, () => [1, 1, 1]), hard: Array(8).fill(0), wear: 0 }); q.restore(); }
+put(600, 400, 1, -0.10, () => g.drawImage(m, -780, -520, 1560, 1040));
+{ const s = g.createLinearGradient(0, 0, 0, 420); s.addColorStop(0, '#0f5c96f0'); s.addColorStop(0.55, '#1b7fb088'); s.addColorStop(1, '#1b7fb000'); g.fillStyle = s; g.fillRect(0, 0, 1200, 420); }
+const cloud = (x, y, s, a = 1) => { g.save(); g.globalAlpha = a; g.translate(x, y); g.scale(s, s); for (const [col, dy] of [['#b9b4d8', 12], ['#ffffff', 0]]) { g.fillStyle = col; for (const [i, j, r] of [[-92, 12, 40], [-40, -16, 58], [32, -26, 66], [94, 8, 46], [0, 22, 52], [58, 24, 44]]) blob(g, i, j + dy, r); } g.restore(); };
+// ---- the wind: ribbons with a curl at the end ----
+const gust = (x, y, s, col, wd, flip = 1) => { g.save(); g.translate(x, y); g.scale(s, s * flip); stroke(col, wd, 'M 0 0 C 160 -50 300 40 470 -20 C 560 -52 590 -130 520 -146 C 468 -154 448 -100 492 -88'); g.restore(); };
+// ---- the Crow King, off with all of it ----
+function king() {
+  const D = '#241c3b', D2 = '#171128', L = '#4f3f73', L2 = '#6a5796';
+  fill(D2, 'M 60 -20 C 120 -120 210 -210 330 -250 L 306 -196 L 362 -190 L 316 -142 L 366 -122 L 306 -88 L 340 -58 L 262 -36 C 200 0 120 20 60 20 Z');
+  fill(D, 'M -70 20 L -232 34 L -196 58 L -244 82 L -190 92 L -214 124 L -60 82 Z'); egg(D, 20, 10, 128, 84, -0.18); inside('M -120 40 C -40 90 80 100 160 20 L 160 140 L -120 140 Z', () => egg(L, 26, 16, 118, 74, -0.18));
+  // the sack, full of stolen wind
+  stroke('#d98a1c', 14, 'M -8 74 L -16 118 M 46 74 L 40 118'); const S = 'M -8 158 C -34 190 -132 226 -134 310 C -134 384 -60 404 14 404 C 96 404 164 380 160 306 C 156 226 62 190 36 158 Z';
+  stroke('#dff6ff', 12, 'M -30 128 C -90 96 -150 150 -226 132 C -276 120 -284 74 -248 68 C -222 66 -216 94 -236 98'); stroke('#8ff0e0', 9, 'M -34 146 C -110 150 -150 206 -232 194');
+  fill('#d9b779', 'M -2 156 L -52 122 L -30 112 L -22 88 L 2 104 L 20 82 L 40 104 L 66 90 L 68 116 L 92 124 L 34 156 Z'); fill('#f0d59c', S); inside(S, () => { fill('#d9b779', 'M -150 330 C -50 390 90 350 120 190 L 200 200 L 180 420 L -150 420 Z'); stroke('#d9b779', 7, 'M -2 168 C -16 200 -50 220 -70 250 M 16 170 C 18 200 14 220 18 240 M 30 168 C 44 196 66 210 82 236'); stroke('#fffaf0', 15, 'M -92 316 C -50 272 0 330 44 296 C 72 268 52 238 26 250'); stroke(TEAL, 13, 'M -72 360 C -20 332 40 372 96 330 C 116 306 98 286 80 298'); });
+  g.save(); g.translate(-96, 334); g.rotate(-0.5); g.fillStyle = '#c4762f'; g.fillRect(-26, -22, 46, 40); g.strokeStyle = '#fff1dc'; g.lineWidth = 4; g.setLineDash([7, 7]); g.strokeRect(-21, -17, 36, 30); g.restore();
+  stroke('#a85c28', 14, 'M -8 156 L 36 156'); for (const x of [-16, 40]) stroke('#ffb52e', 13, `M ${x} 118 l -17 20 M ${x} 118 l 3 28 M ${x} 118 l 19 18`);
+  // the near wing, at the top of its beat
+  const W = 'M 74 -16 C 60 -130 0 -230 -110 -304 L -104 -244 L -168 -262 L -142 -206 L -204 -206 L -164 -158 L -218 -140 L -160 -104 L -196 -72 L -118 -52 C -90 0 -10 40 40 34 C 70 24 80 6 74 -16 Z'; fill(L, W); inside(W, () => { fill(L2, 'M 74 -16 C 60 -130 0 -230 -110 -304 L -60 -170 C -30 -80 0 -30 74 -16 Z'); for (const d of ['M -104 -244 Q -40 -130 10 -60', 'M -142 -206 Q -70 -110 0 -44', 'M -164 -158 Q -90 -80 -10 -26', 'M -160 -104 Q -90 -50 -14 -10']) stroke('#3a2d59', 6, d); });
+  // the head, turned to see who's behind him
+  egg(D, 128, -72, 84, 78); fill(D, 'M 70 -40 L 34 -22 L 78 -8 L 60 24 L 130 4 Z'); fill('#7a1730', 'M 96 -70 L -20 -44 L 4 -8 L 92 -10 Z'); egg('#e8637a', 52, -26, 34, 12, -0.12); fill('#d98a1c', 'M 104 -40 C 70 -10 40 -14 2 -26 C 14 6 56 22 100 6 Z'); fill('#ffb52e', 'M 92 -112 C 30 -116 -24 -88 -46 -40 C -4 -58 40 -56 92 -48 Z'); fill('#ffd67a', 'M 86 -106 C 40 -108 4 -92 -16 -70 C 20 -86 50 -88 86 -86 Z');
+  egg(D, 122, -48, 34, 56, 0.1); egg('#fff', 118, -100, 25, 28); egg('#c21f3a', 108, -98, 14, 17); egg(INK, 106, -98, 7, 10); egg('#fff', 111, -106, 4, 5); fill(D, 'M 84 -134 L 148 -140 L 152 -112 L 92 -104 Z'); stroke(L2, 11, 'M 88 -106 L 148 -128');
+  put(152, -142, 1, 0.2, () => { const C = 'M -62 0 L -76 -76 L -36 -36 L 0 -96 L 36 -36 L 76 -76 L 62 0 Z'; fill('#ffd23f', C); inside(C, () => fill('#f2a324', 'M -80 -20 L 80 -20 L 80 10 L -80 10 Z')); for (const [x, y] of [[-76, -80], [0, -100], [76, -80]]) egg('#ffe27a', x, y, 9, 9); egg('#e0363f', 0, -24, 11, 12); egg(TEAL, -34, -14, 7, 8); egg(TEAL, 34, -14, 7, 8); });
+}
+// ---- the fox, tail open, after him ----
+function fox() {
+  // the tail comes up from behind him and opens over his head
+  stroke(SHADE, 50, 'M -176 26 C -290 -50 -240 -210 -20 -330'); stroke(DEEP, 14, 'M -196 34 C -308 -46 -262 -196 -60 -318');
+  g.save(); g.translate(40, -206); const T = 'M -392 -120 C -356 -330 -140 -452 60 -440 C 270 -428 410 -300 440 -96 Q 356 -176 276 -120 Q 178 -206 66 -134 Q -48 -212 -148 -130 Q -270 -196 -392 -120 Z';
+  fill(DEEP, 'M -392 -120 Q -270 -196 -148 -130 Q -48 -212 66 -134 Q 178 -206 276 -120 Q 356 -176 440 -96 Q 350 -128 276 -84 Q 178 -150 66 -92 Q -48 -156 -148 -88 Q -280 -140 -392 -120 Z'); fill(FUR, T); inside(T, () => { fill(LIGHT, 'M -400 -110 C -356 -340 -140 -462 60 -450 C 270 -438 410 -310 450 -90 L 420 -150 C 370 -290 250 -386 60 -392 C -120 -398 -300 -300 -370 -130 Z'); egg(CREAM, 478, -128, 150, 176, 0.35); egg(CREAM, -424, -150, 100, 160, -0.4); egg(CREAM2, 500, -96, 128, 130, 0.35); for (const d of ['M -148 -128 C -140 -260 -50 -372 60 -412', 'M 66 -132 C 80 -240 78 -340 60 -412', 'M 276 -118 C 262 -250 170 -370 60 -412']) stroke(SHADE, 12, d); }); g.restore();
+  // far legs
+  const leg = (d, sock, c1, c2, wd) => { stroke(c1, wd, d); stroke(c2, wd * 0.94, sock); }; leg('M 120 40 Q 210 30 262 2', 'M 252 8 L 322 -22', DEEP, '#2f191e', 40); leg('M -130 40 Q -210 58 -262 22', 'M -250 32 L -326 4', DEEP, '#2f191e', 42);
+  const B = 'M -200 26 C -204 -52 -96 -72 6 -66 C 86 -66 146 -104 200 -76 C 236 -8 186 72 104 84 C 10 100 -66 98 -126 92 C -178 88 -198 68 -200 26 Z'; fill(FUR, B); inside(B, () => { fill(SHADE, 'M -220 40 C -100 96 40 60 120 40 L 200 130 L -220 130 Z'); egg(CREAM, 132, 66, 126, 44, -0.42); fill(LIGHT, 'M -210 -10 C -150 -66 -40 -76 40 -70 L 40 -48 C -40 -54 -140 -40 -190 6 Z'); });
+  leg('M 96 48 Q 176 104 238 78', 'M 226 86 L 306 64', SHADE, SOCK, 46); leg('M -140 56 Q -206 116 -268 88', 'M -256 96 L -334 74', SHADE, SOCK, 50); egg(SOCK, 312, 60, 30, 25, -0.3); egg(SOCK, -340, 72, 26, 23, 0.3); stroke('#6b4048', 5, 'M 318 48 L 334 56 M 306 44 L 320 50');
+  // scarf, streaming
+  fill(TEAL2, 'M 130 -74 C 40 -150 -60 -40 -170 -104 C -230 -140 -300 -104 -356 -128 L -338 -78 C -286 -60 -230 -92 -176 -54 C -70 10 40 -90 140 -20 Z'); fill(TEAL, 'M 140 -88 C 50 -176 -50 -84 -150 -160 C -210 -204 -280 -170 -340 -206 L -328 -148 C -270 -124 -216 -150 -160 -104 C -60 -30 50 -120 150 -34 Z'); stroke('#5fdccb', 8, 'M 100 -112 C 30 -146 -60 -84 -146 -142 C -200 -176 -262 -156 -308 -172'); stroke(TEAL, 46, 'M 138 -58 Q 200 -16 262 -52'); stroke(TEAL2, 9, 'M 130 -36 Q 200 12 272 -34');
+  // head
+  put(6, -14, 1, 0.03, () => {
+    const far = 'M 226 -250 Q 214 -330 236 -404 Q 310 -340 316 -236 Z'; stroke('#7d2c10', 10, far); fill(SHADE, far); inside(far, () => egg('#2f191e', 238, -404, 64, 56));
+    const H = 'M 116 -150 C 104 -256 208 -300 296 -262 C 338 -242 352 -216 374 -200 C 420 -186 462 -172 474 -156 C 480 -122 438 -98 386 -92 C 336 -58 236 -38 176 -66 C 136 -86 118 -112 116 -150 Z'; fill(CREAM2, 'M 140 -128 L 82 -104 L 128 -88 L 90 -52 L 150 -54 L 138 -22 L 218 -52 Z'); fill(FUR, H); inside(H, () => { fill(LIGHT, 'M 110 -170 C 116 -262 214 -300 300 -262 L 340 -236 C 270 -262 180 -250 150 -170 Z'); const C = 'M 90 -30 C 120 -120 190 -160 262 -126 C 316 -166 400 -168 490 -158 L 480 -20 L 90 0 Z'; fill(CREAM, C); inside(C, () => fill(CREAM2, 'M 90 -30 C 200 -40 320 -52 400 -96 L 500 -120 L 480 0 L 90 10 Z')); });
+    const near = 'M 134 -204 Q 92 -300 100 -404 Q 206 -350 240 -262 Q 190 -206 134 -204 Z'; stroke('#7d2c10', 10, 'M 118 -270 Q 94 -330 100 -404 Q 190 -358 232 -280'); fill(FUR, near); inside(near, () => { fill(SHADE, 'M 150 -218 Q 122 -300 122 -366 Q 186 -320 212 -254 Z'); egg(SOCK, 100, -408, 84, 66, 0.3); });
+    egg(INK, 470, -160, 25, 19, 0.15); egg('#fff', 464, -168, 7, 4, 0.1); stroke(INK, 8, 'M 452 -118 Q 404 -84 346 -106 Q 336 -112 334 -124');
+    // the look on his face
+    egg('#fff', 312, -190, 29, 34, 0.1); egg(INK, 320, -188, 19, 26, 0.08); egg('#fff', 328, -199, 7, 9); fill(FUR, 'M 262 -246 L 352 -214 L 350 -204 L 268 -222 Z'); stroke(INK, 7, 'M 276 -212 Q 312 -222 346 -204'); stroke(SOCK, 17, 'M 262 -250 Q 304 -258 350 -226');
+  });
+}
+cloud(1120, 690, 0.9); cloud(90, 760, 0.8); cloud(700, 770, 0.55, 0.95);
+gust(-60, 400, 1.15, '#ffffff66', 12); gust(420, 360, 1.05, '#ffffffb0', 14); gust(560, 470, 0.9, '#8ff0e0b0', 11, -1); gust(-80, 640, 0.9, '#ffffff55', 10, -1); gust(690, 640, 0.75, '#ffffff66', 9);
+// things from the other worlds, for anyone looking
+const foe = (n, x, y, s, r = 0, f = 1) => { g.save(); g.translate(x, y); g.rotate(r); g.scale(s * f, s); FOES[n](g, { vx: -1, vy: 0, clock: 20, t: 20, life: 50, mode: 'walk', hp: 3 }, 1, THEMES.shore, 'shore'); g.restore(); };
+foe('jelly', 962, 782, 40, 0.1); foe('crab', 800, 742, 34, -0.42); foe('sheep', 122, 700, 46); foe('sparky', 1050, 668, 48); foe('windup', 640, 742, 34, 0, -1); g.save(); g.translate(716, 316); g.scale(46, 46); g.rotate(0.9); feather(g, 0); g.restore();
+put(946, 268, 0.86, -0.1, king);
+put(415, 655, 0.68, -0.2, fox);
+g.font = '900 206px Inter, "Inter Variable", system-ui, sans-serif'; g.letterSpacing = '-11px'; g.textBaseline = 'alphabetic'; for (const [dy, col, wd] of [[13, '#1d2b4a', 26], [0, '#1d2b4a', 26]]) { g.strokeStyle = col; g.lineWidth = wd; g.strokeText('Tailwind', 34, 190 + dy); } g.fillStyle = '#1d2b4a'; g.fillText('Tailwind', 34, 203); g.fillStyle = '#fff'; g.fillText('Tailwind', 34, 190); window.done = 1;
+</script>
