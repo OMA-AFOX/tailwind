@@ -23,6 +23,7 @@ HTML, CSS and JavaScript. There is nothing to install or build.
 - `save.js`: keeping your place: in the browser, as a file or as a link. A level you're halfway through is kept as the list of buttons pressed, and played again to get back to the same spot.
 - `scores.js`: the best times button. It's kept in the site's repo, which also holds copies of the rules and levels to check times with, so change them together, and raise `VERSION` in `game.js` if an old run would turn out differently.
 - `sound.js`: sound effects, and playing the music.
+- `pace.js`: notices late frames and makes the drawing easier until they stop. Add `?speed` to the game's address to see how well it's keeping up.
 - `soundtrack/`: the album page. There are 61 tunes, one for every level and more for the maps, endings and the Crow King. `score.py` holds the first 22 and the running order, `worlds.py` holds the rest, `make.py` performs them and writes `tracks.js`, `games.py` holds the tunes for the other games, and `loops/` holds the versions the game plays.
 - `video/`: the 55-second launch video and its page. `making/` holds everything that made it: `score.py` (music), `clips.mjs` (picks moments to film), `film.js` (scenes and words) and `render.py`.
 - `main.js`: ties it together: screens, buttons, camera and saving.
