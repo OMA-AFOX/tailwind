@@ -10,7 +10,7 @@ import { EACH, FEATHERS, STORY, TOTAL, count, label, worldOf } from './story.js'
 import * as sound from './sound.js';
 import { banner, fox, pinwheel, shroom } from './sprites.js';
 import { boxStamp, crumbleStamp, dot, featherStamp, foeStamp, fogStamp, isletStamp, logStamp, raftStamp, resizeStamps, seedStamp, shroomStamp } from './stamps.js';
-import { THEMES, backdrop, terrain } from './world.js';
+import { THEMES, backdrop, smooth, terrain } from './world.js';
 
 const $ = (id) => document.getElementById(id), stage = $('stage'), g = stage.getContext('2d', { alpha: false }), map = makeMap(), TOP = 18000; // times over five minutes can't be posted
 let s = null, level = 0, moves = [], last = -1, frozen = false, marked = 0, won = null;
@@ -116,13 +116,13 @@ function pause(on) { if (on && mode === 'level' && !s.won) { mark(); mode = 'pau
 function fit() { ts = Math.min(h / 14.5, w / 12) * (window.__tailwind?.zoom || 1); ts = Math.round(ts * dpr * 8) / 8 / dpr; }
 // Big sharp screens have more pixels than some computers can paint sixty times a second, so there's a limit, and it drops if frames come late
 let limit = 3.2e6, slow = 0, eased = 0;
-function pace(ms) { if (document.hidden || mode !== 'level' || curtain || ms > 200) return; eased += (ms - eased) * 0.05; slow = eased > 21 ? slow + 1 : Math.max(0, slow - 2); if (slow > 90 && limit > 0.9e6) { limit *= 0.6; slow = 0; eased = 16; resize(); } }
+function pace(ms) { if (document.hidden || mode !== 'level' || curtain || ms > 200) return; eased += (ms - eased) * 0.05; slow = eased > 21 ? slow + 1 : Math.max(0, slow - 2); if (slow > 90 && smooth.fine) { smooth.fine = false; slow = 0; eased = 16; } else if (slow > 90 && limit > 0.9e6) { limit *= 0.6; slow = 0; eased = 16; resize(); } }
 function resize() { w = innerWidth; h = innerHeight; dpr = Math.min(2, devicePixelRatio || 1, Math.sqrt(limit / (w * h))); stage.width = Math.round(w * dpr); stage.height = Math.round(h * dpr); fit(); if (s) { land = terrain(LEVELS[level], ts * dpr); sky = backdrop(LEVELS[level].theme, stage.width, stage.height); resizeStamps(ts * dpr); aimCamera(1); was = { x: s.x, y: s.y, cx: cam.x, cy: cam.y }; } }
 function aimCamera(k) {
   const cols = w / ts, rows = h / ts, tall = h > w, low = tall ? 5.4 : 0; cam.ahead += ((s.face * Math.min(3.2, cols * 0.13) + s.vx * 0.12) - cam.ahead) * Math.min(1, k * 0.35); const x = Math.max(0, Math.min(s.W - cols, s.x + cam.ahead - cols / 2)); let y = s.y - rows * (tall ? 0.52 : 0.6); y = Math.min(s.H - rows + low, y); if (s.H + low > rows) y = Math.max(Math.min(THEMES[LEVELS[level].theme].dark ? 0 : -1.5, s.H - rows + low), y); cam.x += (x - cam.x) * Math.min(1, k); cam.y += (y - cam.y) * Math.min(1, k * (s.vy > 12 ? 1.6 : 0.6));
 }
 function drawLevel(dt, k) {
-  const L = LEVELS[level], t = THEMES[L.theme], S = ts * dpr, cols = w / ts, rows = h / ts, sh = cam.shake * cam.shake * 0.9, cx = was.cx + (cam.x - was.cx) * k + (Math.random() - 0.5) * sh, cy = was.cy + (cam.y - was.cy) * k + (Math.random() - 0.5) * sh; sky(g, cx, cy, S);
+  const L = LEVELS[level], t = THEMES[L.theme], S = ts * dpr, cols = w / ts, rows = h / ts, sh = cam.shake * cam.shake * 0.9, whole = (v) => Math.round(v * S) / S, /* the ground, the creatures and the fox all move by the same whole pixels, so nothing wobbles against anything else */ cx = whole(was.cx + (cam.x - was.cx) * k + (Math.random() - 0.5) * sh), cy = whole(was.cy + (cam.y - was.cy) * k + (Math.random() - 0.5) * sh); sky(g, cx, cy, S);
   const X0 = Math.floor(cx) - 1, X1 = Math.ceil(cx + cols) + 1, Y0 = Math.max(0, Math.floor(cy) - 1), Y1 = Math.min(s.H, Math.ceil(cy + rows) + 1), put = (x, y, f) => { g.save(); g.setTransform(S, 0, 0, S, (x - cx) * S, (y - cy) * S); f(); g.restore(); }; g.save(); g.setTransform(S, 0, 0, S, -cx * S, -cy * S);
   const view = { s, L, t, time, dt, cx, cy, cols, rows, S }; winds(g, view);
   g.restore();
@@ -206,4 +206,4 @@ function touched(e) {
 const press = () => { for (const p of pads) { const on = fingers.includes(p); go[p.id] = on; p.classList.toggle('on', on); } }, letGo = () => { fingers = []; go.press = false; press(); };
 for (const n of ['touchstart', 'touchmove', 'touchend', 'touchcancel']) document.addEventListener(n, touched, { passive: false }); document.addEventListener('contextmenu', (e) => { if (e.target.closest('canvas, #pads')) e.preventDefault(); });
 if (matchMedia('(pointer: coarse)').matches) document.body.classList.add('touch'); addEventListener('resize', resize); resize(); show('title'); requestAnimationFrame(frame);
-window.__tailwind = { get s() { return s; }, get mode() { return mode; }, startLevel, go, get save() { return save; }, set save(v) { save = tidy(v); }, get moves() { return moves; }, rejoin, mark, toMap, set at(v) { world = worldOf(v); at = goal = v % EACH; }, sail, chart, ending: (w, n) => { world = w; ending(n); } };
+window.__tailwind = { get s() { return s; }, get mode() { return mode; }, startLevel, go, get save() { return save; }, set save(v) { save = tidy(v); }, get moves() { return moves; }, rejoin, mark, toMap, title() { s = null; mode = 'title'; show('title'); }, set at(v) { world = worldOf(v); at = goal = v % EACH; }, sail, chart, ending: (w, n) => { world = w; ending(n); } };

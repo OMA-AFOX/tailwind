@@ -14,7 +14,8 @@ with sync_playwright() as p:
     if sys.argv[2] == 'sheet':
         data = g.evaluate("""()=>{const C=8,W=320,H=180,n=60,c=document.createElement('canvas');c.width=C*W;c.height=Math.ceil(n/C)*H;const q=c.getContext('2d');let f=0,k=0;const last=Math.floor(F.LONG*F.FPS)-1;for(k=0;k<n;k++){const to=Math.min(last-10,Math.round((k*0.5+0.32)*F.BAR*F.FPS));let o;for(;f<=to;f++)o=F.frame(f);if(o)q.drawImage(o,(k%C)*W,Math.floor(k/C)*H,W,H)}return c.toDataURL('image/png')}"""); open(sys.argv[3], 'wb').write(base64.b64decode(data.split(',')[1]))
     else:
-        first, last, out = int(sys.argv[2]), int(sys.argv[3]), sys.argv[4]; ff = subprocess.Popen(['ffmpeg', '-loglevel', 'error', '-y', '-f', 'image2pipe', '-framerate', '60', '-c:v', 'mjpeg', '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-crf', '19', '-pix_fmt', 'yuv420p', '-g', '120', '-video_track_timescale', '15360', out], stdin=subprocess.PIPE)
+        first, last, out = int(sys.argv[2]), int(sys.argv[3]), sys.argv[4]; ff = subprocess.Popen(['ffmpeg', '-loglevel', 'error', '-y', '-f', 'image2pipe', '-framerate', '60', '-c:v', 'mjpeg', '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-crf', '20', '-maxrate', '8M', '-bufsize', '12M', '-pix_fmt', 'yuv420p', '-g', '120', '-video_track_timescale', '15360', out], stdin=subprocess.PIPE)
+        g.evaluate('(f)=>{for(let k=F.before(f);k<f;k++)F.frame(k)}', first)
         for f in range(first, last): ff.stdin.write(base64.b64decode(g.evaluate("(f)=>F.frame(f).toDataURL('image/jpeg',0.94)", f).split(',')[1]))
         ff.stdin.close(); ff.wait()
     b.close()
