@@ -59,7 +59,7 @@ export function makeFinale(wear = 0) {
     at(...N, 1, 1, () => nest(g, false));
     // the chick hops twice and flops. The third time, there's some wind
     const hop = (from, high, len) => { const p = (t - from) / len; return p > 0 && p < 1 ? Math.sin(p * 3.14) * high : 0; }, tries = hop(2.2, 0.75, 0.55) + hop(6.2, 1, 0.65) + hop(7.4, 0.6, 0.5), up = soft((t - 15) / 2.4), a = (t - 15) * 1.7; at(N[0] + Math.sin(a) * 2.6 * up * Math.max(0.6, wide), top - 0.5 - tries - up * (3.4 + Math.sin(t * 2.3) * 0.7), 1.45, 1.45, () => { if (!up && !tries && t > 6.9 && t < 12) g.rotate(Math.sin(t * 3) * 0.06); chick(g, t, tries || up ? 1.3 : 0.25 + 0.5 * Math.max(0, Math.sin(t * 1.3))); }); at(...N, 1, 1, () => nest(g, true));
-    // the fox walks in, holds out a pinwheel, and is pleased with herself
+    // the fox walks in, holds out a pinwheel, and is pleased with himself
     const walk = clamp(t / 1.9), fx = X - (2.9 + (1 - soft(walk)) * 7) * Math.max(0.8, wide) + soft((t - 11.4) / 0.8) * 0.0; at(fx, top + 0.03 - Math.abs(Math.sin(t * 6)) * 0.35 * soft((t - 15.8) / 0.3) * (1 - soft((t - 17.4) / 0.3)), 1.15, 1.15, () => fox(g, { ...still, run: walk < 1 ? 1 : 0, stride: t * 15, wag: t * (t > 15 ? 9 : 3), face: 1, time: t, spin: t * 2, wear, happy: t > 15.2 && t < 21.5 })); if (t > 10.2 && grow < 1) { const p = soft((t - 10.2) / 0.4) * (1 - grow); at(fx + 0.95, top - 0.55, 0.3 * p, 0.3 * p, () => pinwheel(g, '#ffc928', t, false, 1.25)); }
     g.restore();
   }

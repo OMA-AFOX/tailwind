@@ -1,6 +1,6 @@
 # Tailwind
 
-A platform game about a fox who glides on her tail. The Crow King has stolen the winds. Chase him through seven worlds and 56 levels, and set every pinwheel turning again.
+A platform game about a fox who glides on his tail. The Crow King has stolen the winds. Chase him through seven worlds and 56 levels, and set every pinwheel turning again.
 
 **Play it:** https://afox.im/experiments/tailwind/
 

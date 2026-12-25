@@ -9,7 +9,7 @@ import { add, code, fresh, read, tidy } from '../save.js';
 import { calm, moves, solve } from '../solve.mjs';
 import { TOTAL } from '../story.js';
 const squeeze = (list) => { const out = []; let last = 0; list.forEach((m, t) => { const b = bits(m); if (b !== last) { out.push([t, b]); last = b; } }); return out; };
-/** Drops the fox off the bottom of the level and waits for her to come back, or not */
+/** Drops the fox off the bottom of the level and waits for him to come back, or not */
 const fall = (s) => { s.y = s.H + 3; s.ground = false; for (let i = 0; i < 80 && !s.over; i++) step(s, {}); };
 test('nothing is placed above the top of a level, and every feather can be seen', () => { for (const L of LEVELS) { assert.equal(L.lost, undefined, `${L.name}: ${L.lost}`); for (const f of L.feathers) assert.ok(f.y > -0.6, `${L.name}: a feather at ${f.y}`); } });
 test('in hard mode three falls end it, and checkpoints give nothing back', () => {

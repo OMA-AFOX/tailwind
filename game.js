@@ -1,5 +1,5 @@
 // The rules of Tailwind, with no pictures or sound. One step is a sixtieth of a second and distances are in tiles.
-// x is the fox's middle and y is her feet. y goes down, like the rows of the level.
+// x is the fox's middle and y is his feet. y goes down, like the rows of the level.
 export const DT = 1 / 60, VERSIONS = [1, 2, 2, 2, 3, 3, 3]; // one for each world: change it when a run played there before would no longer turn out the same
 /** Sine from plain sums, because browsers round their own slightly differently and a run has to play back the same everywhere */
 const cos = (a) => sin(a + 1.5707963267948966), TURN = 6.283185307179586, sin = (a) => { a -= Math.floor(a / TURN + 0.5) * TURN; if (a > TURN / 4) a = TURN / 2 - a; else if (a < -TURN / 4) a = -TURN / 2 - a; const q = a * a; return a * (1 - (q / 6) * (1 - (q / 20) * (1 - (q / 42) * (1 - (q / 72) * (1 - (q / 110) * (1 - (q / 156) * (1 - q / 210))))))); };
@@ -60,7 +60,7 @@ export function step(s, go) {
   if (s.won) { s.won++; go = {}; }
   if (s.hurt) s.hurt--; if (s.lit) s.lit--; if (s.dim) s.dim--;
   if (s.storm != null && !s.won) { const C = s.level.chase; if (s.storm === -99) { if (s.x > C.from) { s.storm = s.x - 15; s.news.push({ kind: 'roar' }); } } else if (s.x > C.to) s.storm = Math.max(-98, s.storm - 6 * DT); else { s.storm += (C.speed + Math.max(0, s.x - s.storm - 17) * 0.5) * DT; if (s.x < s.storm) { tumble(s); return; } } }
-  // carried by whatever she's standing on
+  // carried by whatever he's standing on
   if (s.ride >= 0) { const m = s.movers[s.ride], nx = s.x + m.x - m.px; if (!inSolid(s, nx, s.y)) s.x = nx; s.y = m.y; }
   // wind
   s.wind = 0; s.lift = false; s.still = false; for (const w of s.level.winds) if (s.x > w.x0 && s.x < w.x1 && s.y > w.y0 && s.y < w.y1 + 0.5) { if (w.still) s.still = true; else if (w.up) { if (blowing(s, w)) s.lift = true; } else if (!w.every || s.t % w.every < w.on) s.wind = gusting(s, w); }
@@ -98,7 +98,7 @@ export function step(s, go) {
     s.ride = -1; if (inSolid(s, s.x, ny)) { const r = Math.floor(ny - M.tall); s.y = r + 1 + M.tall; s.vy = 1; s.flung = false; const k = Math.floor(s.x), at = [k, k - 1, k + 1].find((q) => tile(s, q, r) === T.box && near(q + 0.5, s.x, 0.86)); s.news.push({ kind: 'bump', x: s.x, y: r + 1 }); if (at != null) { s.grid[r * s.W + at] = T.used; s.seeds += 5; s.news.push({ kind: 'box', x: at + 0.5, y: r }); } } else s.y = ny;
   }
   for (const k of s.crumble) { k.left--; if (k.left === 0) { s.grid[k.at] = T.air; s.news.push({ kind: 'crumble', x: (k.at % s.W) + 0.5, y: Math.floor(k.at / s.W) }); } if (k.left < -170) s.grid[k.at] = T.crumble; } if (s.crumble.length && s.crumble[0].left < -170) s.crumble = s.crumble.filter((k) => k.left >= -170);
-  // what she's touching
+  // what he's touching
   for (let r = Math.floor(s.y - M.tall); r <= Math.floor(s.y - 0.05); r++) for (let k = Math.floor(s.x - 0.45); k <= Math.floor(s.x + 0.45); k++) { const t = tile(s, k, r); if (t === T.seed) { s.grid[r * s.W + k] = 0; s.seeds++; s.news.push({ kind: 'seed', x: k + 0.5, y: r + 0.5 }); } else if (t === T.thorn && s.y > r + 0.35 && near(k + 0.5, s.x, 0.72)) harm(s, k + 0.5); else if (t === T.lantern) light(s, k + 0.5, r + 0.5); else if (t === T.water && s.y > r + 0.6) { s.news.push({ kind: 'splash', x: s.x, y: r }); tumble(s); return; } }
   if (s.sea != null && s.y > s.sea + 0.62) { s.news.push({ kind: 'splash', x: s.x, y: s.sea }); tumble(s); return; }
   if (s.y > s.H + 1.5) { tumble(s); return; }
@@ -200,7 +200,7 @@ const EXTRA = {
 const wave = (f, d, v) => ({ kind: 'wave', x: f.x + d, y: f.y0, x0: f.x, y0: f.y0, vx: d * v, vy: 0, life: 120, clock: 0, dead: 0 });
 const dart = (s, f, v, off = 0) => { const dx = s.x + off - f.x, dy = s.y - 0.4 - (f.y - 0.6), d = Math.max(0.5, Math.sqrt(dx * dx + dy * dy)); return { kind: 'dart', x: f.x, y: f.y - 0.6, x0: f.x, y0: f.y, vx: (dx / d) * v, vy: (dy / d) * v, life: 170, clock: 0, dead: 0 }; };
 const drift = (f, x, v) => { const g = clamp(x, f.from + 1, f.to); f.x += clamp(g - f.x, -v * DT, v * DT); }, turnTo = (f, mode) => { f.mode = mode; f.clock = 0; };
-/** Waking up when the fox arrives, and going back to sleep if she leaves. Returns true while asleep */
+/** Waking up when the fox arrives, and going back to sleep if he leaves. Returns true while asleep */
 function asleep(s, f) { if (f.mode === 'wait') { f.clock = 0; if (s.x > f.from && s.x < f.to + 4) { turnTo(f, 'hover'); f.n = 0; s.news.push({ kind: 'roar', style: f.style }); } return true; } if (s.x < f.from - 8) { f.mode = 'wait'; f.y = f.y0 - 7; return true; } return false; }
 function slam(s, f, waves, v) { f.y = f.y0; s.news.push({ kind: 'slam', x: f.x, y: f.y }); if (waves) s.fresh = [-1, 1].map((d) => wave(f, d, v)); }
 /** The Crow King's other fights, one for each world */
